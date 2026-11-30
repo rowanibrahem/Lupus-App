@@ -3,7 +3,7 @@ class Routes {
   static const patientRegister = "/patientRegister";
 
   static const doctorRegister = "/doctorRegister";
-
+  
   static const pharmacyRegister = "/pharmacyRegister";
   static const charityRegister = "/charityRegister";
   static const patientMemberRegister = "/patientMemberRegister";
@@ -25,7 +25,8 @@ class Routes {
   static const medicineDetails = "/medicineDetails";
   static const listenAndRelax = "/listenAndRelax";
   static const watchAndReflect = "/watchAndReflect";
-
+  static const medicalTest = "/medicalTest";
+  
 
 // ListenAndRelaxView
 // ContributionDetailsView

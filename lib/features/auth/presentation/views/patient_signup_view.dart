@@ -33,7 +33,6 @@ class _PatientSignupViewState extends State<PatientSignupView> {
   final selectedFrequency = ValueNotifier<String?>(AppConstants.frequencyOptions.first);
   final selectedLupusType = ValueNotifier<String?>(AppConstants.lupusTypes.first);
   final ValueNotifier<DateTime?> birthDateNotifier = ValueNotifier(null);
-
   final GlobalKey<FormState> step1FormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> step2FormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> step3FormKey = GlobalKey<FormState>();

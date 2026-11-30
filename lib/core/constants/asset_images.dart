@@ -10,4 +10,5 @@ abstract class AssetImages {
   static const String copyLink = "assets/icons/copy_link.svg";
   static const String arrowLeft = "assets/icons/arrow_left.svg";
   static const String awarenessRibbon = "assets/images/awareness_ribbon.png";
+  static const String medicalTest = "assets/images/medical_test_empty.png";
 }

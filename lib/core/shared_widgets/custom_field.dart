@@ -19,6 +19,8 @@ class InputField extends StatelessWidget {
   final List<String>? autofillHints;
   final IconData? suffixIcon;
   final Function()? suffixPressed;
+  final int maxLines;
+  final int minLines;
   const InputField({
     super.key,
     required this.label,
@@ -37,6 +39,8 @@ class InputField extends StatelessWidget {
     this.obscureText = false,
     this.suffixIcon,
     this.suffixPressed,
+    this.maxLines = 1,
+    this.minLines = 1,
   });
 
   @override
@@ -48,6 +52,8 @@ class InputField extends StatelessWidget {
       enabled: enable,
       controller: controller,
       autofillHints: autofillHints,
+      maxLines: maxLines,
+      minLines: minLines,
       decoration: InputDecoration(
         labelText: label,
         labelStyle: Styles.text12Gray(context),

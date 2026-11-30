@@ -51,7 +51,13 @@ class Styles {
       fontWeight: FontWeight.w600, // semibold
     );
   }
-
+   static TextStyle textStyle18(BuildContext context) {
+    return TextStyle(
+      color: Colors.black,
+      fontSize: getResponsiveFontSize(context, fontSize: 18),
+      fontWeight: FontWeight.w600, // semibold
+    );
+  }
   static TextStyle textStyle14(BuildContext context) {
     return TextStyle(
       color: AppColors.secondaryColor,

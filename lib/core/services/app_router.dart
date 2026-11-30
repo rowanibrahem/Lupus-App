@@ -12,6 +12,7 @@ import 'package:lupus_app/features/community_support/presentation/views/communit
 import 'package:lupus_app/features/community_support/presentation/views/contribution_details_view.dart';
 import 'package:lupus_app/features/community_support/presentation/views/medicine_details_view.dart';
 import 'package:lupus_app/features/home/presentation/views/bottom_nav_bar_view.dart';
+import 'package:lupus_app/features/medical_test/presentation/views/medical_main_view.dart';
 import 'package:lupus_app/features/psychological_support/presentation/views/discussions_view.dart';
 import 'package:lupus_app/features/psychological_support/presentation/views/friend_chat_view.dart';
 import 'package:lupus_app/features/psychological_support/presentation/views/friends_view.dart';
@@ -36,6 +37,9 @@ class AppRouter {
 
       case Routes.doctorRegister:
         return MaterialPageRoute(builder: (_) => const DoctorSignupView());
+
+         case Routes.medicalTest:
+        return MaterialPageRoute(builder: (_) => const MedicalMainView());
 
       case Routes.charityRegister:
         return MaterialPageRoute(builder: (_) => const CharitySignupView());
@@ -93,7 +97,9 @@ class AppRouter {
  case Routes.watchAndReflect:
         final watchAndReflect = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(builder: (_) => WatchAndReflectView(watchAndReflect));
-
+       case Routes.listenAndRelax:
+        final listenAndRest = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(builder: (_) => ListenAndRelaxView(listenAndRest));
       default:
         return MaterialPageRoute(
           builder: (_) => const Scaffold(body: Center(child: Text("No Route Found"))),
