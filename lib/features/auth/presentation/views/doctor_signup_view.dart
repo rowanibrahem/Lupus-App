@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lupus_app/core/constants/app_text.dart';
-import 'package:lupus_app/core/constants/asset_images.dart';
 import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/body_view.dart';
+import 'package:lupus_app/core/theme/color_app.dart';
+import 'package:lupus_app/core/theme/styles.dart';
 import 'package:lupus_app/features/auth/data/modals/doctor_signup_model.dart';
+import 'package:lupus_app/features/psychological_support/data/models/support_models.dart';
+import 'package:lupus_app/features/psychological_support/presentation/manager/psychological_support_cubit.dart';
 import 'package:lupus_app/features/auth/presentation/views/widgets/already_have_account_text.dart';
 import 'package:lupus_app/features/auth/presentation/views/widgets/auth_banner.dart';
 import 'package:lupus_app/features/auth/presentation/views/widgets/doctor_signup_step_one_actions.dart';
@@ -92,29 +95,45 @@ class _DoctorSignupViewState extends State<DoctorSignupView> {
         autovalidateMode: step2AutovalidateMode.value,
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: GestureDetector(
-                onTap: previousPage,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: SvgPicture.asset(AssetImages.arrowLeft),
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IconButton(
+                      onPressed: previousPage,
+                      icon: Icon(
+                        Icons.arrow_back,
+                        color: AppColors.textPrimary(context),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    AppText.doctorSignupTitle,
+                    style: Styles.text20BlackW700(context),
+                  ),
+                ],
               ),
             ),
-            // Text(AppText.doctorSignupTitle, style: Styles.text20BlackW700(context)),
-            const SizedBox(height: 20),
+            const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  DoctorSignupStepTwoFields(),
+                  const DoctorSignupStepTwoFields(),
                   const SizedBox(height: 32),
                   DoctorSignupStepTwoActions(
                     onPressed: () {
                       if (step2FormKey.currentState!.validate()) {
                         step2FormKey.currentState!.save();
-                        Navigator.of(context).pushReplacementNamed(Routes.bottomNavBar);
+                        context
+                            .read<PsychologicalSupportCubit>()
+                            .setUserRole(AppUserRole.doctor);
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                          Routes.bottomNavBar,
+                          (route) => false,
+                        );
                       } else {
                         step2enableAutoValidation();
                       }

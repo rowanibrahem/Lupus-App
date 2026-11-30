@@ -32,4 +32,69 @@ class AppColors {
 
   static List<Color> bgGradient = [Color(0xFF0B1220), Color(0xFF111A2E)];
   static const Color cardBg = Color(0xFFF3F0FA);
+
+  // Semantic status colors
+  static const Color successColor = Color(0xFF16A34A);
+  static const Color successTextLight = Color(0xFF15803D);
+  static const Color successTextDark = Color(0xFF4ADE80);
+  static const Color successBgLight = Color(0xFFDCFCE7);
+  static const Color successBgDark = Color(0xFF14352A);
+
+  static const Color warningColor = Color(0xFFF59E0B);
+  static const Color warningTextLight = Color(0xFFB45309);
+  static const Color warningTextDark = Color(0xFFFBBF24);
+  static const Color warningBgLight = Color(0xFFFEF3C7);
+  static const Color warningBgDark = Color(0xFF3B2B14);
+
+  static const Color errorBgLight = Color(0xFFFEE2E2);
+  static const Color errorBgDark = Color(0xFF3E1C24);
+
+  // Theme-aware helpers (Light & Dark)
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color primary(BuildContext context) =>
+      isDark(context) ? purple : primaryColor;
+
+  static Color scaffoldBg(BuildContext context) =>
+      isDark(context) ? navyBlue : whiteColor;
+
+  static Color surface(BuildContext context) =>
+      isDark(context) ? deepBlue : whiteColor;
+
+  static Color softSurface(BuildContext context) =>
+      isDark(context) ? indigoDark.withValues(alpha: 0.45) : whiteSoft;
+
+  static Color lavenderCard(BuildContext context) =>
+      isDark(context) ? deepBlue : cardBg;
+
+  static Color textPrimary(BuildContext context) =>
+      isDark(context) ? whiteSoft : blackColor;
+
+  static Color textHeading(BuildContext context) =>
+      isDark(context) ? whiteSoft : textColor;
+
+  static Color textSecondary(BuildContext context) =>
+      isDark(context) ? graySoft : secondaryColor;
+
+  static Color border(BuildContext context) =>
+      isDark(context) ? indigoDark : lighterGrayColor;
+
+  static Color subtleBorder(BuildContext context) =>
+      isDark(context) ? indigoDark : lightGrayColor;
+
+  static Color successBg(BuildContext context) =>
+      isDark(context) ? successBgDark : successBgLight;
+
+  static Color successText(BuildContext context) =>
+      isDark(context) ? successTextDark : successTextLight;
+
+  static Color warningBg(BuildContext context) =>
+      isDark(context) ? warningBgDark : warningBgLight;
+
+  static Color warningText(BuildContext context) =>
+      isDark(context) ? warningTextDark : warningTextLight;
+
+  static Color errorBg(BuildContext context) =>
+      isDark(context) ? errorBgDark : errorBgLight;
 }

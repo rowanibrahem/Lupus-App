@@ -27,11 +27,13 @@ class _PharmacySignupViewState extends State<PharmacySignupView> {
               const SizedBox(height: 16),
               PharmacySignupFields(),
               const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pushReplacementNamed(Routes.bottomNavBar),
-                child: Text(AppText.confirm),
+              PharmacySignupButton(
+                onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
+                  Routes.bottomNavBar,
+                  (route) => false,
+                ),
               ),
-              AlreadyHaveAccountText(),
+              const AlreadyHaveAccountText(),
               const SizedBox(height: 16),
             ],
           ),

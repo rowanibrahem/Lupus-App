@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:lupus_app/lupus_app.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:lupus_app/core/services/local_notification_service.dart';
 import 'package:lupus_app/lupus_app.dart';
 
-// import 'dart:convert';
-// import 'dart:io';
-void main() {
-  // initializeDateFormatting().then((_) => runApp(const LupusApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting();
+  await LocalNotificationService.instance.init();
   runApp(const LupusApp());
 }
-
-
-// mobile_chat_ui: ^2.0.0
-// flutter_chat_ui: ^2.11.1

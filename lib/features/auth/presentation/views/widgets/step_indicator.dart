@@ -36,8 +36,8 @@ class StepIndicator extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           stepText,
-          style: const TextStyle(
-            color: AppColors.blackColor,
+          style: TextStyle(
+            color: AppColors.textPrimary(context),
             fontWeight: FontWeight.w700,
             fontSize: 10,
             height: 1.0,

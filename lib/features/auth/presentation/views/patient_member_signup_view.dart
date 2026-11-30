@@ -42,7 +42,10 @@ class _PatientMemberSignupViewState extends State<PatientMemberSignupView> {
                 onPressed: () {
                   if (formKey.currentState!.validate()) {
                     formKey.currentState!.save();
-                    Navigator.of(context).pushReplacementNamed(Routes.bottomNavBar);
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      Routes.bottomNavBar,
+                      (route) => false,
+                    );
                   } else {
                     enableAutoValidation();
                   }

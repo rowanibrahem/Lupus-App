@@ -37,12 +37,25 @@ class _PatientMemberSignupFieldsState extends State<PatientMemberSignupFields> {
       child: Column(
         spacing: 18,
         children: [
-          LabelTextFormField(label: AppText.patientName, hintText: AppText.enterPatientName),
-          LabelTextFormField(label: AppText.phoneNumber, hintText: AppText.enterPhoneNumber),
-          LabelTextFormField(label: AppText.email, hintText: AppText.enterEmail),
+          const LabelTextFormField(
+            label: AppText.patientName,
+            hintText: AppText.enterPatientName,
+          ),
+          const LabelTextFormField(
+            label: AppText.phoneNumber,
+            hintText: AppText.enterPhoneNumber,
+            keyboardType: TextInputType.phone,
+            prefixIcon: Icon(Icons.phone_android_outlined),
+          ),
+          const LabelTextFormField(
+            label: AppText.email,
+            hintText: AppText.enterEmail,
+            keyboardType: TextInputType.emailAddress,
+            prefixIcon: Icon(Icons.email_outlined),
+          ),
           AuthPasswordField(isObscure: isObscure),
           Row(
-            spacing: 42,
+            spacing: 16,
             children: [
               Expanded(
                 child: ValueListenableBuilder<String?>(

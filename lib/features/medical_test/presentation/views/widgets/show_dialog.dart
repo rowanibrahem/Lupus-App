@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:lupus_app/core/localization/app_localizations.dart';
+import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
-import 'package:lupus_app/features/medical_test/presentation/views/medical_new_test_view.dart';
-import 'package:lupus_app/features/medical_test/presentation/views/medical_old_test_view.dart';
 
 void showAddMedicalDialog(BuildContext context) {
   showDialog(
     context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
     builder: (context) => const AddMedicalDialog(),
   );
 }
@@ -16,41 +17,40 @@ class AddMedicalDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.0),
-      ),
+    final l10n = context.l10n;
+    return Align(
+      alignment: Alignment.bottomCenter,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _DialogOptionRow(
-              title: 'إضافة تحليل قديم',
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const MedicalOldTestView(),
-                  ),
-                );
-              },
+        padding: const EdgeInsets.fromLTRB(28, 0, 28, 92),
+        child: Material(
+          color: AppColors.surface(context),
+          borderRadius: BorderRadius.circular(24),
+          elevation: 8,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _DialogOptionRow(
+                  title: l10n.addOldTest,
+                  buttonLabel: l10n.add,
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).pushNamed(Routes.medicalOldTest);
+                  },
+                ),
+                const SizedBox(height: 18),
+                _DialogOptionRow(
+                  title: l10n.addNewTest,
+                  buttonLabel: l10n.add,
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).pushNamed(Routes.medicalNewTest);
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            _DialogOptionRow(
-              title: 'إضافة تحليل جديد',
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const MedicalNewTestView(),
-                  ),
-                );
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -59,10 +59,12 @@ class AddMedicalDialog extends StatelessWidget {
 
 class _DialogOptionRow extends StatelessWidget {
   final String title;
+  final String buttonLabel;
   final VoidCallback onPressed;
 
   const _DialogOptionRow({
     required this.title,
+    required this.buttonLabel,
     required this.onPressed,
   });
 
@@ -71,24 +73,27 @@ class _DialogOptionRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
+        Text(
+          title,
+          style: Styles.text14BlackW700(context),
+        ),
         ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryColor,
+            backgroundColor: AppColors.primary(context),
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10.0),
+              borderRadius: BorderRadius.circular(20),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+            minimumSize: const Size(0, 34),
           ),
           child: Text(
-            'إضافة',
-            style: Styles.text12WhiteW400(context),
+            buttonLabel,
+            style: Styles.text12WhiteW400(context).copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        Text(
-          title,
-          style: Styles.text10BlackW600(context),
         ),
       ],
     );

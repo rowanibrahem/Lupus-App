@@ -5,7 +5,6 @@ import 'package:lupus_app/core/constants/app_text.dart';
 import 'package:lupus_app/core/constants/asset_images.dart';
 import 'package:lupus_app/core/shared_widgets/label_dropdown_menu.dart';
 import 'package:lupus_app/core/shared_widgets/label_text_form_field.dart';
-import 'package:lupus_app/core/theme/color_app.dart';
 
 class DoctorSignupStepTwoFields extends StatefulWidget {
   const DoctorSignupStepTwoFields({super.key});
@@ -120,6 +119,7 @@ class _DoctorSignupStepTwoFieldsState extends State<DoctorSignupStepTwoFields> {
         LabelTextFormField(
           label: AppText.fees,
           hintText: AppText.feesHint,
+          keyboardType: TextInputType.number,
           prefixIcon: Padding(
             padding: const EdgeInsets.all(12),
             child: SvgPicture.asset(AssetImages.copyLink),
@@ -128,10 +128,7 @@ class _DoctorSignupStepTwoFieldsState extends State<DoctorSignupStepTwoFields> {
         LabelTextFormField(
           label: AppText.bio,
           hintText: AppText.bioHint,
-          prefixIcon: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Icon(Icons.edit, color: AppColors.blackColor),
-          ),
+          prefixIcon: const Icon(Icons.edit_outlined),
         ),
       ],
     );

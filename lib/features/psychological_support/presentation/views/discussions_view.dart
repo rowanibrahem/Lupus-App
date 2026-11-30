@@ -1,333 +1,183 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:lupus_app/core/constants/app_constants.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lupus_app/core/localization/app_localizations.dart';
 import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/custom_app_bar.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
+import 'package:lupus_app/features/psychological_support/data/models/support_models.dart';
+import 'package:lupus_app/features/psychological_support/presentation/manager/psychological_support_cubit.dart';
+import 'package:lupus_app/features/psychological_support/presentation/views/widgets/community_post_card.dart';
 import 'package:lupus_app/features/psychological_support/presentation/views/widgets/new_post_config.dart';
 
-// final List<Map<String, dynamic>> posts = AppConstants.psychologicalSupportPosts;
-final List<Map<String, dynamic>> discussions = AppConstants.psychologicalSupportDiscussions;
-
-class DiscussionsView extends StatelessWidget {
+class DiscussionsView extends StatefulWidget {
   const DiscussionsView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const CustomAppBar(title: 'نقاشات'),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: discussions.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 14),
-        itemBuilder: (context, index) => DiscussionsDetailsCard(discussions[index]),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.pushNamed(context, Routes.createContent, arguments: NewPostConfig.discussion()),
-        shape: const CircleBorder(),
-        child: Icon(Icons.add),
-      ),
-    );
-  }
+  State<DiscussionsView> createState() => _DiscussionsViewState();
 }
 
-class DiscussionsDetailsCard extends StatelessWidget {
-  final Map<String, dynamic> discussion;
-  const DiscussionsDetailsCard(this.discussion, {super.key});
+class _DiscussionsViewState extends State<DiscussionsView> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  int _filterIndex = 0;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<SupportPost> _applyFilter(List<SupportPost> list, bool isArabic) {
+    var filtered = list.where((d) {
+      if (_query.isEmpty) return true;
+      final q = _query.toLowerCase();
+      return d.content.toLowerCase().contains(q) ||
+          d.author.name(isArabic).toLowerCase().contains(q);
+    }).toList();
+
+    if (_filterIndex == 1) {
+      filtered.sort((a, b) => b.likes.length.compareTo(a.likes.length));
+    }
+    return filtered;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 155,
-      width: 230,
-      padding: const EdgeInsets.all(14),
-      decoration: Styles.customCardBoxDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final l10n = context.l10n;
+    final primary = AppColors.primary(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = width > 700 ? 28.0 : 16.0;
+
+    final filters = [l10n.filterLatest, l10n.filterMostLiked];
+
+    return Scaffold(
+      backgroundColor: AppColors.scaffoldBg(context),
+      appBar: CustomAppBar(title: l10n.discussionsTitle),
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'discussions_fab',
+        backgroundColor: primary,
+        foregroundColor: Colors.white,
+        shape: const CircleBorder(),
+        onPressed: () => Navigator.pushNamed(
+          context,
+          Routes.createContent,
+          arguments: NewPostConfig.discussion(context),
+        ),
+        child: const Icon(Icons.add_rounded, size: 28),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 920),
+          child: Column(
             children: [
-              CircleAvatar(
-                radius: 16,
-                child: Image.asset(discussion["accountImage"]!),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                discussion["accountName"]!,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.blackColor,
-                  fontSize: 10,
-                ),
-              ),
-              Spacer(),
-              Text(
-                "منذ 3 ساعات",
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.grayColor,
-                  fontSize: 10,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            discussion["content"]!,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 10,
-              height: 1.6,
-              fontWeight: FontWeight.w500,
-              color: AppColors.blackColor,
-            ),
-          ),
-          Spacer(),
-          GestureDetector(
-            onTap: () {
-              //! onTapLikesBottomSheet(context),
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                builder: (BuildContext context) {
-                  return DraggableScrollableSheet(
-                    expand: false,
-                    initialChildSize: 0.5,
-                    minChildSize: 0.3,
-                    maxChildSize: 0.9,
-                    builder: (context, scrollController) {
-                      return Column(
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 10),
-                            width: 40,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: AppColors.grayColor,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: Text(
-                                "التعليقات",
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  height: 1.6,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.blackColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: ListView.separated(
-                              controller: scrollController, // ← connect to DraggableScrollableSheet
-                              padding: const EdgeInsets.all(16),
-                              itemCount: discussion["comments"].length,
-                              separatorBuilder: (_, __) => SizedBox(height: 20),
-                              itemBuilder: (context, index) {
-                                final comment = discussion["comments"][index];
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start, // ← align top
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 20,
-                                      backgroundImage: AssetImage(comment["accountImage"]!),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      comment["accountName"]!, // ← use comment, not post
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.blackColor,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                    Spacer(),
-                                    SvgPicture.asset(
-                                      "assets/icons/favourite.svg",
-                                      colorFilter: ColorFilter.mode(
-                                        AppColors.primaryColor,
-                                        BlendMode.srcIn,
-                                      ),
-                                    )
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              );
-            },
-            child: Row(
-              children: [
-                Row(
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                    horizontalPadding, 8, horizontalPadding, 8),
+                child: Column(
                   children: [
-                    SvgPicture.asset("assets/icons/favourite.svg"),
-                    SizedBox(width: 4),
-                    Text(
-                      discussion["likes"]!.length!.toString(),
-                      // "15",
-                      style: const TextStyle(
-                        fontSize: 10,
-                        height: 1.6,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.blackColor,
+                    TextField(
+                      controller: _searchController,
+                      onChanged: (v) => setState(() => _query = v.trim()),
+                      decoration: InputDecoration(
+                        hintText: l10n.searchDiscussionsHint,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _query.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: AppColors.softSurface(context),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide:
+                              BorderSide(color: AppColors.border(context)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide:
+                              BorderSide(color: AppColors.border(context)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 36,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: filters.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final selected = _filterIndex == index;
+                          return ChoiceChip(
+                            label: Text(filters[index]),
+                            selected: selected,
+                            selectedColor: primary,
+                            backgroundColor: AppColors.lavenderCard(context),
+                            labelStyle: Styles.text12W500(context).copyWith(
+                              color: selected
+                                  ? Colors.white
+                                  : AppColors.textPrimary(context),
+                              fontWeight: FontWeight.w600,
+                            ),
+                            side: BorderSide.none,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            onSelected: (_) =>
+                                setState(() => _filterIndex = index),
+                          );
+                        },
                       ),
                     ),
                   ],
                 ),
-                SizedBox(width: 14),
-                GestureDetector(
-                  onTap: () {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                      ),
-                      builder: (BuildContext context) {
-                        return DraggableScrollableSheet(
-                          expand: false,
-                          initialChildSize: 0.5,
-                          minChildSize: 0.3,
-                          maxChildSize: 0.9,
-                          builder: (context, scrollController) {
-                            return Column(
-                              children: [
-                                Container(
-                                  margin: const EdgeInsets.symmetric(vertical: 10),
-                                  width: 40,
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.grayColor,
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                                    child: Text(
-                                      "التعليقات",
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        height: 1.6,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.blackColor,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: ListView.separated(
-                                    controller: scrollController, // ← connect to DraggableScrollableSheet
-                                    padding: const EdgeInsets.all(16),
-                                    itemCount: discussion["comments"].length,
-                                    separatorBuilder: (_, __) => Padding(
-                                      padding: const EdgeInsets.only(right: 48),
-                                      child: const Divider(height: 24, color: AppColors.graySoft),
-                                    ),
-                                    itemBuilder: (context, index) {
-                                      final comment = discussion["comments"][index];
-                                      return Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start, // ← align top
-                                        children: [
-                                          CircleAvatar(
-                                            radius: 20,
-                                            backgroundImage: AssetImage(comment["accountImage"]!),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  comment["accountName"]!, // ← use comment, not post
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w600,
-                                                    color: AppColors.blackColor,
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Text(
-                                                  comment["content"]!, // ← use comment, not post
-                                                  maxLines: 3,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    height: 1.6,
-                                                    fontWeight: FontWeight.w400,
-                                                    color: AppColors.grayColor,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.end,
-                                            children: [
-                                              Text(
-                                                comment["createTime"]!, // ← use comment, not post
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w400,
-                                                  color: AppColors.grayColor,
-                                                  fontSize: 10,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 12),
-                                              SvgPicture.asset("assets/icons/favourite.svg"),
-                                            ],
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+              ),
+              Expanded(
+                child: BlocBuilder<PsychologicalSupportCubit,
+                    PsychologicalSupportState>(
+                  builder: (context, state) {
+                    final discussions =
+                        _applyFilter(state.discussions, l10n.isArabic);
+                    if (discussions.isEmpty) {
+                      return Center(
+                        child: Text(
+                          l10n.noContentFound,
+                          style: Styles.text13GrayW400(context),
+                        ),
+                      );
+                    }
+                    return ListView.separated(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                          horizontalPadding, 8, horizontalPadding, 88),
+                      itemCount: discussions.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 14),
+                      itemBuilder: (context, index) {
+                        final item = discussions[index];
+                        return GestureDetector(
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            Routes.discussionChat,
+                            arguments: item.id,
+                          ),
+                          child: CommunityPostCard(post: item),
                         );
                       },
                     );
                   },
-                  child: Row(
-                    children: [
-                      SvgPicture.asset("assets/icons/comment.svg"),
-                      SizedBox(width: 4),
-                      Text(
-                        discussion["comments"].length!.toString(),
-                        // "20",
-                        style: const TextStyle(
-                          fontSize: 10,
-                          height: 1.6,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.blackColor,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
-                Spacer(),
-                SvgPicture.asset("assets/icons/share.svg"),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

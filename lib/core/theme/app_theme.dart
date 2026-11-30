@@ -143,7 +143,8 @@ abstract class AppTheme {
   static final ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     visualDensity: VisualDensity.adaptivePlatformDensity,
-    // fontFamily: "NaughtyMonster",
+    fontFamily: "Changa",
+    primaryColor: AppColors.purple,
     scaffoldBackgroundColor: AppColors.navyBlue,
     colorScheme: const ColorScheme.dark(
       primary: AppColors.purple,
@@ -152,74 +153,95 @@ abstract class AppTheme {
       onSecondary: AppColors.navyDark,
       surface: AppColors.deepBlue,
       onSurface: AppColors.whiteSoft,
-      error: Colors.redAccent,
+      error: AppColors.errorColor,
       onError: AppColors.whiteSoft,
     ),
-    // Optional: map previous properties to use the ColorScheme
-    bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: AppColors.deepBlue, // use surface
-      selectedItemColor: AppColors.purple, // use primary
-      unselectedItemColor: AppColors.whiteSoft, // use onSurface
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: AppColors.deepBlue,
+      selectedItemColor: AppColors.purple,
+      unselectedItemColor: AppColors.whiteSoft,
     ),
-
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.navyBlue,
       foregroundColor: AppColors.whiteSoft,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: true,
+      actionsIconTheme: IconThemeData(color: AppColors.whiteSoft),
+      titleTextStyle: TextStyle(
+        fontFamily: "Changa",
+        color: AppColors.whiteSoft,
+        fontWeight: FontWeight.w700,
+        fontSize: 16,
+      ),
     ),
-
+    cardTheme: CardThemeData(
+      color: AppColors.deepBlue,
+      elevation: 4.0,
+      shadowColor: Colors.black.withValues(alpha: 0.3),
+      margin: const EdgeInsets.all(10.0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+    ),
+    dividerColor: AppColors.indigoDark,
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.purple,
-      selectionColor: AppColors.purple..withValues(alpha: 0.3),
+      selectionColor: AppColors.purple.withValues(alpha: 0.3),
       selectionHandleColor: AppColors.purple,
     ),
-
     inputDecorationTheme: InputDecorationTheme(
-      hintStyle: TextStyle(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      hintStyle: const TextStyle(
         color: AppColors.graySoft,
-        fontFamily: 'Montserrat',
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+        height: 1.0,
       ),
       labelStyle: const TextStyle(
         color: AppColors.graySoft,
-        fontFamily: "Montserrat",
         fontWeight: FontWeight.w500,
       ),
-      // filled: true,
-      // fillColor: AppColors.deepBlue,
+      filled: false,
+      prefixIconColor: AppColors.purple,
+      suffixIconColor: AppColors.purple,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.grayBlue),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.indigoDark),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.grayBlue),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.indigoDark),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: AppColors.purple, width: 1.5),
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.errorColor),
+      ),
     ),
-
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        side: const BorderSide(color: AppColors.purple),
+        backgroundColor: Colors.transparent,
+        foregroundColor: AppColors.purple,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        // minimumSize: const Size(double.infinity, 50),
-        padding: const EdgeInsets.symmetric(
-          vertical: 24,
-          horizontal: 16,
-        ),
         backgroundColor: AppColors.purple,
         foregroundColor: AppColors.whiteSoft,
-        elevation: 12,
-        shadowColor: const Color(0xFF8B5CF6)..withValues(alpha: 0.6),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
         textStyle: const TextStyle(
-          fontFamily: "Montserrat",
-          fontWeight: FontWeight.w600,
+          fontFamily: "Changa",
+          fontWeight: FontWeight.w700,
+          fontSize: 16,
+          height: 1.0,
         ),
       ),
     ),

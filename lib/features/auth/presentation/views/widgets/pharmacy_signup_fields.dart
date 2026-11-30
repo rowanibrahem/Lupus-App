@@ -25,26 +25,32 @@ class _PharmacySignupFieldsState extends State<PharmacySignupFields> {
       child: Column(
         spacing: 18,
         children: [
-          LabelTextFormField(
+          const LabelTextFormField(
             label: AppText.pharmacyName,
             hintText: AppText.enterPatientName,
           ),
-          LabelTextFormField(
+          const LabelTextFormField(
             label: AppText.phoneNumber,
             hintText: AppText.enterPhoneNumber,
+            keyboardType: TextInputType.phone,
+            prefixIcon: Icon(Icons.phone_android_outlined),
           ),
-          LabelTextFormField(
+          const LabelTextFormField(
             label: AppText.email,
             hintText: AppText.enterEmail,
+            keyboardType: TextInputType.emailAddress,
+            prefixIcon: Icon(Icons.email_outlined),
           ),
           AuthPasswordField(isObscure: isObscure),
-          LabelTextFormField(
+          const LabelTextFormField(
             label: AppText.contactNumber,
             hintText: AppText.enterContactNumber,
+            keyboardType: TextInputType.phone,
           ),
-          LabelTextFormField(
+          const LabelTextFormField(
             label: AppText.address,
             hintText: AppText.enterAddress,
+            prefixIcon: Icon(Icons.location_on_outlined),
           ),
         ],
       ),

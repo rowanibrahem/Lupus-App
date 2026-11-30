@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lupus_app/core/constants/app_text.dart';
 import 'package:lupus_app/core/shared_widgets/label_radio_button.dart';
+import 'package:lupus_app/core/theme/color_app.dart';
 
 class GenderField extends StatelessWidget {
   const GenderField({
@@ -15,7 +16,15 @@ class GenderField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppText.gender),
+        Text(
+          AppText.gender,
+          style: TextStyle(
+            color: AppColors.textPrimary(context),
+            fontWeight: FontWeight.w600,
+            fontSize: 12,
+            height: 1.0,
+          ),
+        ),
         ValueListenableBuilder<String?>(
           valueListenable: selectedGender,
           builder: (_, value, __) {

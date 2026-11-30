@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lupus_app/core/constants/app_text.dart';
+import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
 
@@ -18,14 +19,25 @@ class AlreadyHaveAccountText extends StatelessWidget {
           children: [
             TextSpan(
               text: AppText.alreadyHaveAccountPrompt,
-              style: TextStyle(color: AppColors.blackColor),
+              style: TextStyle(color: AppColors.textPrimary(context)),
             ),
             WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
               child: GestureDetector(
-                onTap: onTap,
+                onTap: onTap ??
+                    () {
+                      Navigator.of(context).pushNamedAndRemoveUntil(
+                        Routes.login,
+                        (route) => false,
+                      );
+                    },
                 child: Text(
                   AppText.loginNow,
-                  style: TextStyle(color: AppColors.primaryColor),
+                  style: Styles.text12W500(context).copyWith(
+                    color: AppColors.primary(context),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),

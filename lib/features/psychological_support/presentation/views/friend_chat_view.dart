@@ -1,226 +1,412 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
-import 'package:flutter_chat_ui/flutter_chat_ui.dart';
-import 'package:uuid/uuid.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lupus_app/core/localization/app_localizations.dart';
+import 'package:lupus_app/core/services/routes.dart';
+import 'package:lupus_app/core/theme/color_app.dart';
+import 'package:lupus_app/core/theme/styles.dart';
+import 'package:lupus_app/features/psychological_support/data/models/support_models.dart';
+import 'package:lupus_app/features/psychological_support/presentation/manager/psychological_support_cubit.dart';
+import 'package:lupus_app/features/psychological_support/presentation/views/widgets/member_profile_sheet.dart';
 
 class FriendChatView extends StatefulWidget {
-  const FriendChatView({super.key});
+  final SupportMember? member;
+  const FriendChatView({super.key, this.member});
 
   @override
   State<FriendChatView> createState() => _FriendChatViewState();
 }
 
 class _FriendChatViewState extends State<FriendChatView> {
-  // ── users ──────────────────────────────────────────────────────────────────
-  final _me = const types.User(id: '82091008-a484-4a89-ae75-a22bf8d6f3ac', firstName: 'أنت');
-  final _friend = const types.User(id: 'friend-001', firstName: 'سارة', imageUrl: 'assets/images/chat1.png');
-  List<types.Message> _messages = [];
+  final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
-  // ── dummy messages ─────────────────────────────────────────────────────────
-  List<types.Message> get _dummyMessages => [
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _friend,
-          text: 'أهلاً! كيف حالك اليوم؟ 😊',
-          createdAt: DateTime.now().subtract(const Duration(hours: 2)).millisecondsSinceEpoch,
-        ),
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _me,
-          text: 'الحمد لله، بخير. كيفك أنتِ؟',
-          createdAt: DateTime.now().subtract(const Duration(hours: 1, minutes: 55)).millisecondsSinceEpoch,
-        ),
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _friend,
-          text: 'تمام، شكراً. هل جربتِ التأمل اليومي؟ ساعدني كثيراً في تخفيف القلق.',
-          createdAt: DateTime.now().subtract(const Duration(hours: 1, minutes: 40)).millisecondsSinceEpoch,
-        ),
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _me,
-          text: 'نعم جربته، وفعلاً فرق معي خصوصاً تمارين التنفس العميق.',
-          createdAt: DateTime.now().subtract(const Duration(hours: 1, minutes: 30)).millisecondsSinceEpoch,
-        ),
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _friend,
-          text: 'رائع! أنصحك أيضاً بالكتابة اليومية، تساعد على تفريغ الأفكار.',
-          createdAt: DateTime.now().subtract(const Duration(hours: 1, minutes: 10)).millisecondsSinceEpoch,
-        ),
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _me,
-          text: 'فكرة ممتازة، سأجرب هذا الأسبوع 📝',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 50)).millisecondsSinceEpoch,
-        ),
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _friend,
-          text: 'إذا احتجتِ أي دعم أنا هنا دائماً 💙',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 30)).millisecondsSinceEpoch,
-        ),
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _me,
-          text: 'شكراً جزيلاً، هذا يعني لي الكثير ❤️',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 15)).millisecondsSinceEpoch,
-        ),
-        types.TextMessage(
-          id: const Uuid().v4(),
-          author: _friend,
-          text: 'لا شكر على واجب، نحن هنا لبعض 🌸',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 5)).millisecondsSinceEpoch,
-        ),
-      ].reversed.toList();
-
-  // ── lifecycle ──────────────────────────────────────────────────────────────
   @override
-  void initState() {
-    super.initState();
-    _messages = _dummyMessages;
+  void dispose() {
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
   }
 
-  // ── handlers ───────────────────────────────────────────────────────────────
-  void _addMessage(types.Message message) {
-    setState(() => _messages.insert(0, message));
+  SupportMember _resolveMember(PsychologicalSupportState state) {
+    if (widget.member != null) return widget.member!;
+    return state.allMembers.first;
   }
 
-  void _handleSendPressed(types.PartialText message) {
-    _addMessage(
-      types.TextMessage(
-        author: _me,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text: message.text,
-      ),
-    );
+  void _sendMessage(SupportMember peer, bool isArabic) {
+    final text = _messageController.text.trim();
+    if (text.isEmpty) return;
 
-    // simulate friend reply after 1 second
-    Future.delayed(const Duration(seconds: 1), () {
+    final cubit = context.read<PsychologicalSupportCubit>();
+    cubit.sendPrivateMessage(peer, text);
+    _messageController.clear();
+    _scrollToBottom();
+
+    // Friendly simulated reply
+    Future.delayed(const Duration(milliseconds: 900), () {
       if (!mounted) return;
-      _addMessage(
-        types.TextMessage(
-          author: _friend,
-          createdAt: DateTime.now().millisecondsSinceEpoch,
-          id: const Uuid().v4(),
-          text: _autoReply(message.text),
-        ),
-      );
+      final replies = isArabic
+          ? [
+              'شكرًا لمشاركتك! أنا هنا أسمعك دايمًا 💜',
+              'فاهماكِ جدًا، كلنا معاكِ في كل خطوة 🌸',
+              'أنتِ قوية وربنا يقويكِ دايمًا 🤍',
+            ]
+          : [
+              'Thank you for sharing! I am always here to listen 💜',
+              'I completely understand, we are with you every step 🌸',
+              'You are so strong, keep going 🤍',
+            ];
+      replies.shuffle();
+      cubit.receiveSimulatedPrivateReply(peer, replies.first);
+      _scrollToBottom();
     });
   }
 
-  void _handleAttachmentPressed() {
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  void _startCall(SupportMember peer, {required bool isVideo}) {
+    final session = ActiveTherapySession(
+      id: 'private_${peer.id}',
+      titleAr: 'مكالمة مع ${peer.nameAr}',
+      titleEn: 'Call with ${peer.nameEn}',
+      hostAr: peer.nameAr,
+      hostEn: peer.nameEn,
+      scheduleAr: 'مباشر الآن',
+      scheduleEn: 'Live Now',
+      isLive: true,
+      isVideo: isVideo,
+      participantsCount: 2,
+    );
+    Navigator.pushNamed(context, Routes.liveSession, arguments: session);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isDark = AppColors.isDark(context);
+    final primary = AppColors.primary(context);
+
+    return BlocBuilder<PsychologicalSupportCubit, PsychologicalSupportState>(
+      builder: (context, state) {
+        final peer = _resolveMember(state);
+        final messages = state.privateMessages[peer.id] ?? const [];
+
+        return Scaffold(
+          appBar: AppBar(
+            backgroundColor:
+                isDark ? AppColors.deepBlue : const Color(0xFFD5C4FB),
+            elevation: 0,
+            titleSpacing: 0,
+            title: GestureDetector(
+              onTap: () => showMemberProfileSheet(context, peer),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundImage: AssetImage(peer.avatar),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          peer.name(l10n.isArabic),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Styles.text14BlackW700(context),
+                        ),
+                        if (peer.isOnline)
+                          Text(
+                            l10n.onlineNow,
+                            style: Styles.text11GrayW500(context).copyWith(
+                              color: isDark
+                                  ? AppColors.successTextDark
+                                  : AppColors.successTextLight,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              IconButton(
+                tooltip: l10n.videoCallLabel,
+                icon: Icon(
+                  Icons.videocam_outlined,
+                  color: AppColors.textPrimary(context),
                 ),
+                onPressed: () => _startCall(peer, isVideo: true),
               ),
-              ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.image)),
-                title: const Text('صورة'),
-                onTap: () => Navigator.pop(context),
-              ),
-              ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.attach_file)),
-                title: const Text('ملف'),
-                onTap: () => Navigator.pop(context),
-              ),
-              ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.close)),
-                title: const Text('إلغاء'),
-                onTap: () => Navigator.pop(context),
+              IconButton(
+                tooltip: l10n.audioCallLabel,
+                icon: Icon(
+                  Icons.call_outlined,
+                  color: AppColors.textPrimary(context),
+                ),
+                onPressed: () => _startCall(peer, isVideo: false),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
+          body: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isDark
+                    ? const [Color(0xFF1A163A), Color(0xFF0E162A)]
+                    : const [Color(0xFFD5C4FB), Color(0xFFA78AE8)],
+              ),
+            ),
+            child: Column(
+              children: [
+                Expanded(
+                  child: messages.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                CircleAvatar(
+                                  radius: 34,
+                                  backgroundImage: AssetImage(peer.avatar),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  peer.name(l10n.isArabic),
+                                  style: Styles.text14BlackW700(context),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  l10n.privateChatTitle,
+                                  style: Styles.text12W500(context).copyWith(
+                                    color: isDark
+                                        ? AppColors.graySoft
+                                        : Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          controller: _scrollController,
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
+                          itemCount: messages.length,
+                          itemBuilder: (context, index) {
+                            final msg = messages[index];
+                            final isMe = msg.isMe;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Row(
+                                mainAxisAlignment: isMe
+                                    ? MainAxisAlignment.end
+                                    : MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  if (!isMe) ...[
+                                    CircleAvatar(
+                                      radius: 17,
+                                      backgroundImage: AssetImage(peer.avatar),
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                  Flexible(
+                                    child: Container(
+                                      constraints: BoxConstraints(
+                                        maxWidth:
+                                            MediaQuery.sizeOf(context).width *
+                                                0.72,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: isMe
+                                            ? (isDark ? primary : Colors.white)
+                                            : (isDark
+                                                ? AppColors.deepBlue
+                                                : Colors.white
+                                                    .withValues(alpha: 0.94)),
+                                        borderRadius:
+                                            BorderRadiusDirectional.only(
+                                          topStart: const Radius.circular(18),
+                                          topEnd: const Radius.circular(18),
+                                          bottomStart:
+                                              Radius.circular(isMe ? 18 : 4),
+                                          bottomEnd:
+                                              Radius.circular(isMe ? 4 : 18),
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.06),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Text(
+                                        msg.text,
+                                        style:
+                                            Styles.text12W500(context).copyWith(
+                                          color: isMe && isDark
+                                              ? Colors.white
+                                              : AppColors.textPrimary(context),
+                                          height: 1.55,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
 
-  void _handleMessageTap(BuildContext _, types.Message message) {
-    // handle file open if needed
-  }
-
-  void _handlePreviewDataFetched(
-    types.TextMessage message,
-    types.PreviewData previewData,
-  ) {
-    final index = _messages.indexWhere((e) => e.id == message.id);
-    if (index == -1) return;
-    setState(() {
-      _messages[index] = (_messages[index] as types.TextMessage).copyWith(previewData: previewData);
-    });
-  }
-
-  // ── auto reply ─────────────────────────────────────────────────────────────
-  String _autoReply(String userText) {
-    final replies = [
-      'شكراً لمشاركتك! أنا هنا أستمع إليكِ 💙',
-      'أفهم ما تقولين، استمري في التحدث 🌸',
-      'هذا رائع! أخبريني أكثر 😊',
-      'أنتِ قوية وتستطيعين تجاوز كل شيء ❤️',
-      'دائماً هنا لدعمك في كل خطوة 🤍',
-    ];
-    replies.shuffle();
-    return replies.first;
-  }
-
-  // ── build ──────────────────────────────────────────────────────────────────
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: Row(
-          children: [
-            const CircleAvatar(radius: 18, backgroundImage: AssetImage('assets/images/chat1.png')),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text('سارة', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                Text('متصلة الآن', style: TextStyle(fontSize: 11, color: Colors.green)),
+                // Input Bar
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(l10n.attachmentSent),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.attach_file_rounded,
+                            color: isDark
+                                ? AppColors.whiteSoft
+                                : AppColors.blackColor,
+                            size: 22,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(l10n.attachmentSent),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.image_outlined,
+                            color: isDark
+                                ? AppColors.whiteSoft
+                                : AppColors.blackColor,
+                            size: 22,
+                          ),
+                        ),
+                        Expanded(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.deepBlue.withValues(alpha: 0.9)
+                                  : Colors.white.withValues(alpha: 0.28),
+                              borderRadius: BorderRadius.circular(26),
+                              border: Border.all(
+                                color: isDark
+                                    ? AppColors.indigoDark
+                                    : Colors.white.withValues(alpha: 0.85),
+                                width: 1.2,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: _messageController,
+                                    textInputAction: TextInputAction.send,
+                                    onSubmitted: (_) =>
+                                        _sendMessage(peer, l10n.isArabic),
+                                    style: Styles.text12W500(context).copyWith(
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black87,
+                                    ),
+                                    decoration: InputDecoration(
+                                      hintText: l10n.messageHint,
+                                      hintStyle:
+                                          Styles.text12W500(context).copyWith(
+                                        color: isDark
+                                            ? AppColors.graySoft
+                                            : Colors.white
+                                                .withValues(alpha: 0.9),
+                                      ),
+                                      filled: false,
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 10,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(l10n.voiceNoteSent),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  },
+                                  icon: Icon(
+                                    Icons.mic_none_rounded,
+                                    color: isDark
+                                        ? AppColors.whiteSoft
+                                        : Colors.black87,
+                                    size: 21,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        IconButton(
+                          onPressed: () => _sendMessage(peer, l10n.isArabic),
+                          icon: Icon(
+                            Icons.send_rounded,
+                            color: isDark
+                                ? AppColors.purple
+                                : AppColors.blackColor,
+                            size: 24,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
-          ],
-        ),
-        actions: [
-          IconButton(icon: const Icon(Icons.videocam_outlined), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.call_outlined), onPressed: () {}),
-        ],
-      ),
-      body: Chat(
-        messages: _messages,
-        onAttachmentPressed: _handleAttachmentPressed,
-        onMessageTap: _handleMessageTap,
-        onPreviewDataFetched: _handlePreviewDataFetched,
-        onSendPressed: _handleSendPressed,
-        showUserAvatars: true,
-        showUserNames: true,
-        user: _me,
-        // optional RTL theme tweak
-        theme: const DefaultChatTheme(
-          inputTextStyle: TextStyle(fontSize: 14),
-          sentMessageBodyTextStyle: TextStyle(fontSize: 14, color: Colors.white),
-          receivedMessageBodyTextStyle: TextStyle(fontSize: 14),
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

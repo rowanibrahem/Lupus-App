@@ -23,8 +23,9 @@ class AuthBirthdateField extends StatelessWidget {
           key: ValueKey(pickedDate),
           label: AppText.birthDate,
           hintText: AppText.birthDateHint,
+          prefixIcon: const Icon(Icons.calendar_month_outlined),
           readOnly: true,
-          initialValue: pickedDate != null ? '${pickedDate.day}/${pickedDate.month}/${pickedDate.year}' : '',
+          initialValue: pickedDate != null ? '${pickedDate.year}/${pickedDate.month.toString().padLeft(2, '0')}/${pickedDate.day.toString().padLeft(2, '0')}' : '',
           onTap: () async {
             final DateTime? picked = await showDatePicker(
               context: context,

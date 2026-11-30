@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lupus_app/core/constants/app_text.dart';
-import 'package:lupus_app/core/constants/asset_images.dart';
-import 'package:lupus_app/core/shared_widgets/custom_button.dart';
-import 'package:lupus_app/core/shared_widgets/custom_field.dart';
+import 'package:lupus_app/core/services/routes.dart';
+import 'package:lupus_app/core/shared_widgets/label_text_form_field.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
-import 'package:lupus_app/features/auth/presentation/views/forget_password_view.dart';
-import 'package:lupus_app/features/auth/presentation/views/users_view.dart';
-import 'package:lupus_app/features/home/presentation/views/bottom_nav_bar_view.dart';
+import 'package:lupus_app/features/auth/presentation/views/widgets/auth_banner.dart';
+import 'package:lupus_app/features/auth/presentation/views/widgets/auth_password_field.dart';
 
 class LoginBody extends StatefulWidget {
   const LoginBody({super.key});
@@ -17,142 +15,115 @@ class LoginBody extends StatefulWidget {
 }
 
 class _LoginBodyState extends State<LoginBody> {
-  TextEditingController emailController = TextEditingController();
-  TextEditingController passwordController = TextEditingController();
-  bool isPasswordVisible = false;
-  GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  GlobalKey<FormState> emailFormKey = GlobalKey<FormState>();
-  GlobalKey<FormState> passwordFormKey = GlobalKey<FormState>();
-  FocusNode emailFocusNode = FocusNode();
-  FocusNode passwordFocusNode = FocusNode();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final ValueNotifier<bool> isObscure = ValueNotifier(true);
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
-    emailFocusNode.dispose();
-    passwordFocusNode.dispose();
+    isObscure.dispose();
     super.dispose();
   }
 
-  @override
+  void _handleLogin() {
+    if (formKey.currentState?.validate() ?? true) {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        Routes.bottomNavBar,
+        (route) => false,
+      );
+    }
+  }
 
+  @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
-      child: Column(
-        children: [
-          Image.asset(AssetImages.logo, width: 150, height: 150),
-          Text(
-            AppText.loginText,
-            style: Styles.textStyle16(context).copyWith(fontSize: 18),
-          ),
-          const SizedBox(height: 8),
-          Text(AppText.loginSubText, style: Styles.textStyle14(context)),
-          const SizedBox(height: 32),
-          Form(
-            key: emailFormKey,
-            child: InputField(
-              label: AppText.emailLabel,
-              hint: AppText.emailHint,
-              focusNode: emailFocusNode,
-              autofillHints: [AutofillHints.email],
-              controller: emailController,
-              validate: (dynamic value) {
-                if ((value as String?)?.isEmpty ?? true) {
-                  return 'Please enter valid email';
-                }
-                return null;
-              },
+    return SingleChildScrollView(
+      padding: EdgeInsets.zero,
+      child: Form(
+        key: formKey,
+        child: Column(
+          children: [
+            const AuthBanner(
+              title: AppText.loginButton,
+              showBackButton: false,
             ),
-          ),
-          const SizedBox(height: 16),
-          Form(
-            key: passwordFormKey,
-            child: InputField(
-              label: AppText.passwordLabel,
-              hint: AppText.passwordHint,
-              focusNode: passwordFocusNode,
-              autofillHints: [AutofillHints.password],
-              controller: passwordController,
-              obscureText: !isPasswordVisible,
-              suffixIcon: isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-              suffixPressed: () {
-                setState(() {
-                  isPasswordVisible = !isPasswordVisible;
-                });
-              },
-              validate: (value) {
-                if ((value as String?)?.isEmpty ?? true) {
-                  return 'Password must not be empty';
-                }
-                return null;
-              },
-            ),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const ForgetPasswordView()),
-                );
-              },
-              child: Text(
-                AppText.forgotPassword,
-                style: Styles.textStyle14(context).copyWith(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ),
-          Spacer(),
-          CustomButton(
-            text: AppText.loginButton,
-            func: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const BottomNavBarView(),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                AppText.dontHaveAccount,
-                style: Styles.textStyle14(
-                  context,
-                ).copyWith(fontWeight: FontWeight.w500),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const UsersView()),
-                  );
-                },
-                child: Text(
-                  AppText.signUpText,
-                  style: Styles.textStyle14(context).copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.primaryColor,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 8),
+                  LabelTextFormField(
+                    controller: emailController,
+                    label: AppText.email,
+                    hintText: AppText.enterEmail,
+                    keyboardType: TextInputType.emailAddress,
+                    prefixIcon: const Icon(Icons.email_outlined),
                   ),
-                ),
+                  const SizedBox(height: 18),
+                  AuthPasswordField(
+                    isObscure: isObscure,
+                    controller: passwordController,
+                  ),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pushNamed(Routes.forgetPassword);
+                      },
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        AppText.forgotPassword,
+                        style: Styles.text12W500(context).copyWith(
+                          color: AppColors.textSecondary(context),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: _handleLogin,
+                      child: const Text(AppText.loginButton),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        AppText.dontHaveAccount,
+                        style: Styles.text12W500(context),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).pushNamed(Routes.users);
+                        },
+                        child: Text(
+                          '${AppText.signUpText} الآن',
+                          style: Styles.text12W500(context).copyWith(
+                            color: AppColors.primary(context),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

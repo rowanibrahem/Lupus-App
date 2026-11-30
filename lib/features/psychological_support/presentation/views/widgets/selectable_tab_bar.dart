@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lupus_app/core/constants/app_constants.dart';
+import 'package:lupus_app/core/localization/app_localizations.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
-import 'package:lupus_app/core/utils/widget_extensions.dart';
+import 'package:lupus_app/core/theme/styles.dart';
 
 class TabsSection extends StatelessWidget {
   const TabsSection({
@@ -12,47 +12,71 @@ class TabsSection extends StatelessWidget {
 
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
-  final List<String> tabs = AppConstants.psychologicalSupportTabs;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final primary = AppColors.primary(context);
+    final tabs = [
+      l10n.tabCommunity,
+      l10n.tabStories,
+      l10n.tabSessions,
+    ];
+
     return Column(
       children: [
-        Row(
-          children: List.generate(
-            tabs.length,
-            (index) => Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(left: index == tabs.length - 1 ? 0 : 12),
-                child: GestureDetector(
-                  onTap: () => onTabSelected(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: selectedIndex == index ? const Color(0xff6C18D8) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      tabs[index],
-                      style: TextStyle(
-                        color: selectedIndex == index ? Colors.white : Colors.black87,
-                        fontWeight: FontWeight.w700,
+        Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: AppColors.lavenderCard(context),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: AppColors.border(context).withValues(alpha: 0.5),
+            ),
+          ),
+          child: Row(
+            children: List.generate(
+              tabs.length,
+              (index) {
+                final isSelected = selectedIndex == index;
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () => onTabSelected(index),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: isSelected ? primary : Colors.transparent,
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: primary.withValues(alpha: 0.28),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        tabs[index],
+                        style: Styles.text12W500(context).copyWith(
+                          color: isSelected
+                              ? Colors.white
+                              : AppColors.textPrimary(context),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ),
-        const SizedBox(height: 10),
-        // const Divider(color: Color(0xffACACAC)),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: const Divider(color: AppColors.lightGrayColor).paddingBottom(8),
-        ),
+        const SizedBox(height: 8),
       ],
     );
   }

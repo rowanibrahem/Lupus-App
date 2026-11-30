@@ -28,8 +28,8 @@ class LabelRadioButton<T> extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.blackColor,
+          style: TextStyle(
+            color: AppColors.textPrimary(context),
             fontWeight: FontWeight.w700,
             fontSize: 12,
             height: 1.0,

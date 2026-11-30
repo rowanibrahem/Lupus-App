@@ -50,12 +50,10 @@ class _CharitySignupViewState extends State<CharitySignupView> {
                 CharitySignupFields(),
                 CharitySignupButton(
                   onPressed: () {
-                    // if (formKey.currentState!.validate()) {
-                    // formKey.currentState!.save();
-                    Navigator.of(context).pushReplacementNamed(Routes.bottomNavBar);
-                    // } else {
-                    // enableAutoValidation();
-                    // }
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      Routes.bottomNavBar,
+                      (route) => false,
+                    );
                   },
                 ),
                 AlreadyHaveAccountText(),

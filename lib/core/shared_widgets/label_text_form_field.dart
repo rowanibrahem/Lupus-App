@@ -44,9 +44,8 @@ class LabelTextFormField extends StatelessWidget {
       children: [
         Text(
           label,
-          textAlign: TextAlign.right,
-          style: const TextStyle(
-            color: AppColors.blackColor,
+          style: TextStyle(
+            color: AppColors.textPrimary(context),
             fontWeight: FontWeight.w600,
             fontSize: 12,
             height: 1.0,

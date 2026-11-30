@@ -1,71 +1,245 @@
 import 'package:flutter/material.dart';
+import 'package:lupus_app/core/localization/app_localizations.dart';
+import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/custom_app_bar.dart';
 import 'package:lupus_app/core/shared_widgets/custom_card.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
 import 'package:lupus_app/core/utils/widget_extensions.dart';
+import 'package:lupus_app/features/community_support/data/models/community_models.dart';
+import 'package:lupus_app/features/community_support/presentation/views/widgets/community_contact_helper.dart';
 import 'package:lupus_app/features/community_support/presentation/views/widgets/contact_button.dart';
 
-class MedicineDetailsView extends StatelessWidget {
-  const MedicineDetailsView(this.medicine, {super.key});
-  final Map<String, dynamic> medicine;
+class MedicineDetailsView extends StatefulWidget {
+  const MedicineDetailsView({
+    super.key,
+    required this.communityId,
+    required this.medicine,
+  });
+
+  final String communityId;
+  final MedicalNeedCase medicine;
+
+  @override
+  State<MedicineDetailsView> createState() => _MedicineDetailsViewState();
+}
+
+class _MedicineDetailsViewState extends State<MedicineDetailsView> {
+  late final TextEditingController _messageController;
+  bool _isEditingMessage = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _messageController =
+        TextEditingController(text: widget.medicine.defaultQuickMessage);
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final medicine = widget.medicine;
+
     return Scaffold(
-      appBar: const CustomAppBar(title: 'تواصل مع الحالة'), // !TODO:AppText
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _InfoCard().paddingBottom(20),
-            _QuickMessageSection().paddingBottom(28),
-            Text('طرق التواصل', style: Styles.text14BlackW700(context)).paddingBottom(12), // !TODO:AppText
-            ContactButton(
-              label: 'رسالة واتساب', // !TODO:AppText
-              svgPicture: 'assets/icons/whats.svg',
-              onTap: () {},
-            ).paddingBottom(12),
-            ContactButton(
-              label: 'اتصال هاتفي', // !TODO:AppText
-              svgPicture: "assets/icons/phone.svg",
-              onTap: () {},
-            ),
-          ],
+      appBar: CustomAppBar(
+        title: l10n.tr(
+          'الأنشطة والحالات المحتاجة',
+          'Activities & Needed Cases',
         ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _InfoCard(medicine: medicine).paddingBottom(20),
+              _buildQuickMessageSection(context).paddingBottom(24),
+              Text(
+                l10n.tr('طرق التواصل', 'Contact Methods'),
+                style: Styles.text14BlackW700(context),
+              ).paddingBottom(12),
+              ContactButton(
+                label: l10n.tr('رسالة واتساب', 'WhatsApp Message'),
+                svgPicture: 'assets/icons/whats.svg',
+                onTap: () => CommunityContactHelper.openWhatsApp(
+                  context,
+                  phone: medicine.phone,
+                  message: _messageController.text.trim(),
+                ),
+              ).paddingBottom(12),
+              ContactButton(
+                label: l10n.tr('اتصال هاتفي', 'Phone Call'),
+                svgPicture: 'assets/icons/phone.svg',
+                onTap: () => CommunityContactHelper.makePhoneCall(
+                  context,
+                  phone: medicine.phone,
+                ),
+              ).paddingBottom(12),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    Routes.charityChat,
+                    arguments: {
+                      'communityId': widget.communityId,
+                      'initialMessage': _messageController.text.trim(),
+                    },
+                  ),
+                  icon: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    color: AppColors.primary(context),
+                    size: 18,
+                  ),
+                  label: Text(
+                    l10n.tr(
+                      'إرسال الرسالة عبر شات الجمعية',
+                      'Send Message via Charity Chat',
+                    ),
+                    style: Styles.text13WhiteW600(context)
+                        .copyWith(color: AppColors.primary(context)),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: AppColors.primary(context)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickMessageSection(BuildContext context) {
+    final l10n = context.l10n;
+    return CustomCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.tr('رسالة سريعة', 'Quick Message'),
+            style: Styles.text14BlackW700(context),
+          ).paddingBottom(12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: Styles.msgDecoration.copyWith(
+              color: AppColors.softSurface(context),
+              border: Border.all(color: AppColors.border(context)),
+            ),
+            child: _isEditingMessage
+                ? TextField(
+                    controller: _messageController,
+                    maxLines: 3,
+                    style: Styles.text12BlackW700(context)
+                        .copyWith(fontWeight: FontWeight.w500),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  )
+                : Text(
+                    _messageController.text,
+                    style:
+                        Styles.text10BlackW500(context).copyWith(fontSize: 12),
+                  ),
+          ).paddingBottom(12),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: SizedBox(
+              height: 40,
+              child: ElevatedButton(
+                onPressed: () =>
+                    setState(() => _isEditingMessage = !_isEditingMessage),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: Text(
+                  _isEditingMessage
+                      ? l10n.tr('حفظ الرسالة', 'Save Message')
+                      : l10n.tr('تعديل الرسالة', 'Edit Message'),
+                  style: Styles.text12BlackW700(context)
+                      .copyWith(color: AppColors.whiteSoft),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.medicine});
+  final MedicalNeedCase medicine;
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final requestType = medicine.caseType == MedicalCaseType.medicine
+        ? l10n.tr('حالة دواء مسجّلة', 'Registered Medicine Case')
+        : l10n.tr('طلب تبرع بالدم', 'Blood Donation Request');
+    final urgency = medicine.urgency == CaseUrgency.urgent
+        ? l10n.tr('عاجلة ⏳', 'Urgent ⏳')
+        : l10n.tr('عادية', 'Normal');
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       decoration: Styles.primaryGradientDecoration.copyWith(
-        borderRadius: BorderRadius.all(Radius.circular(15)),
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
       ),
       child: Stack(
         children: [
+          PositionedDirectional(
+            end: -16,
+            top: -12,
+            child: Opacity(
+              opacity: 0.14,
+              child: Image.asset(
+                'assets/images/awareness_ribbon.png',
+                width: 130,
+                height: 130,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               _InfoRow(
-                label: 'نوع الطلب:', // !TODO:AppText
-                value: 'حالة دواء مسجّلة',
+                label: l10n.tr('نوع الطلب:', 'Request Type:'),
+                value: requestType,
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               _InfoRow(
-                label: 'الجهة:', // !TODO:AppText
-                value: 'عبر جمعية',
+                label: l10n.tr('الجهة:', 'Entity:'),
+                value: l10n.tr(medicine.organizationLabel, 'Via Charity'),
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               _InfoRow(
-                label: 'الحالة:', // !TODO:AppText
-                value: 'عاجلة 🚨',
+                label: l10n.tr('الحالة:', 'Status:'),
+                value: urgency,
               ),
             ],
           ),
@@ -74,6 +248,7 @@ class _InfoCard extends StatelessWidget {
     );
   }
 }
+
 class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.label, required this.value});
 
@@ -88,58 +263,16 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Styles.text14BlackW700(context).copyWith(color: AppColors.whiteSoft),
+          style: Styles.text14BlackW700(context)
+              .copyWith(color: AppColors.whiteSoft),
         ),
-        Text(
-          value,
-          style: Styles.text13WhiteW600(context),
+        Flexible(
+          child: Text(
+            value,
+            style: Styles.text13WhiteW600(context),
+          ),
         ),
       ],
-    );
-  }
-}
-class _QuickMessageSection extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return CustomCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'رسالة سريعة', // !TODO:AppText
-            style: Styles.text14BlackW700(context),
-          ).paddingBottom(12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: Styles.msgDecoration,
-            child: Text(
-              'مرحبًا، أنا حابب أساعد في توفير الدواء المطلوب.\nياريت توضحوا طريقة التسليم أو التنسيق.', // !TODO:AppText
-              textAlign: TextAlign.right,
-              style: Styles.text10BlackW500(context),
-            ),
-          ).paddingBottom(12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SizedBox(
-              height: 42,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: Text(
-                  'تعديل الرسالة', // !TODO:AppText
-                  style: Styles.text12BlackW700(context).copyWith(color: AppColors.whiteSoft),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

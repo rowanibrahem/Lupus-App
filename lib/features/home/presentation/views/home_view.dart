@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/features/home/presentation/views/widgets/home_body.dart';
 
 class HomeView extends StatelessWidget {
@@ -6,6 +7,12 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(child: HomeBody());
+    return ColoredBox(
+      color: AppColors.scaffoldBg(context),
+      child: const SafeArea(
+        bottom: false,
+        child: HomeBody(),
+      ),
+    );
   }
 }

@@ -23,14 +23,23 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       elevation: elevation,
       centerTitle: true,
-      backgroundColor: AppColors.whiteColor,
+      backgroundColor: AppColors.scaffoldBg(context),
       title: Text(title, style: Styles.text16BlackW700(context)),
       leading: leading ??
           GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: SvgPicture.asset(AssetImages.arrowLeft),
+              child: Transform.flip(
+                flipX: Directionality.of(context) == TextDirection.ltr,
+                child: SvgPicture.asset(
+                  AssetImages.arrowLeft,
+                  colorFilter: ColorFilter.mode(
+                    AppColors.textPrimary(context),
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
             ),
           ),
       actions: actions,

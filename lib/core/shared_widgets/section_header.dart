@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:lupus_app/core/localization/app_localizations.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
+import 'package:lupus_app/core/theme/styles.dart';
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({super.key, required this.title, required this.onViewAll});
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.onViewAll,
+    this.actionLabel,
+  });
+
   final String title;
-  final VoidCallback onViewAll;
+  final VoidCallback? onViewAll;
+  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -13,25 +22,29 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.blackColor,
+          Expanded(
+            child: Text(
+              title,
+              style: Styles.text14BlackW700(context),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          GestureDetector(
-            onTap: onViewAll,
-            child: const Text(
-              'عرض الكل', // !TODO:AppText
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppColors.primaryColor,
+          if (onViewAll != null)
+            InkWell(
+              onTap: onViewAll,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: Text(
+                  actionLabel ?? context.l10n.viewAll,
+                  style: Styles.text12W500(context).copyWith(
+                    color: AppColors.primary(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -18,11 +18,8 @@ class _PatientSignupStepOneFieldsState extends State<PatientSignupStepOneFields>
   final isObscure = ValueNotifier(true);
   final selectedGender = ValueNotifier<String?>(AppText.male);
   final selectedCountry = ValueNotifier<String?>(AppConstants.countries.first.name);
-  final selectedCity = ValueNotifier<String?>(AppConstants.citiesList.first);
-  final selectedDose = ValueNotifier<String?>(AppConstants.doses.first);
-  final selectedFrequency = ValueNotifier<String?>(AppConstants.frequencyOptions.first);
-  final selectedLupusType = ValueNotifier<String?>(AppConstants.lupusTypes.first);
-  final ValueNotifier<DateTime?> birthDateNotifier = ValueNotifier(DateTime.now());
+  final selectedCity = ValueNotifier<String?>(AppConstants.getCitiesForCountry(AppConstants.countries.first.name).first);
+  final ValueNotifier<DateTime?> birthDateNotifier = ValueNotifier(null);
 
   @override
   void dispose() {
@@ -30,19 +27,31 @@ class _PatientSignupStepOneFieldsState extends State<PatientSignupStepOneFields>
     selectedGender.dispose();
     selectedCountry.dispose();
     selectedCity.dispose();
-    selectedDose.dispose();
-    selectedFrequency.dispose();
-    selectedLupusType.dispose();
+    birthDateNotifier.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      spacing: 18,
       children: [
-        LabelTextFormField(label: AppText.patientName, hintText: AppText.enterPatientName),
-        LabelTextFormField(label: AppText.phoneNumber, hintText: AppText.enterPhoneNumber),
-        LabelTextFormField(label: AppText.email, hintText: AppText.enterEmail),
+        const LabelTextFormField(
+          label: AppText.patientName,
+          hintText: AppText.enterPatientName,
+        ),
+        const LabelTextFormField(
+          label: AppText.phoneNumber,
+          hintText: AppText.enterPhoneNumber,
+          keyboardType: TextInputType.phone,
+          prefixIcon: Icon(Icons.phone_android_outlined),
+        ),
+        const LabelTextFormField(
+          label: AppText.email,
+          hintText: AppText.enterEmail,
+          keyboardType: TextInputType.emailAddress,
+          prefixIcon: Icon(Icons.email_outlined),
+        ),
         AuthPasswordField(isObscure: isObscure),
         AuthBirthdateField(birthDateNotifier: birthDateNotifier),
         AuthCountryCityField(selectedCountry: selectedCountry, selectedCity: selectedCity),

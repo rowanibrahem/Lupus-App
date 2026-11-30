@@ -21,15 +21,19 @@ class LabelDropdownMenu<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final borderColor = AppColors.isDark(context)
+        ? AppColors.indigoDark
+        : Colors.grey.shade200;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
           textAlign: TextAlign.right,
-          style: const TextStyle(
-            color: AppColors.blackColor,
-            fontWeight: FontWeight.w700,
+          style: TextStyle(
+            color: AppColors.textPrimary(context),
+            fontWeight: FontWeight.w600,
             fontSize: 12,
             height: 1.0,
           ),
@@ -38,15 +42,26 @@ class LabelDropdownMenu<T> extends StatelessWidget {
         DropdownMenu<T>(
           width: width,
           initialSelection: initialSelection,
-          leadingIcon: leadingIcon, // Displays the icon on the left
+          leadingIcon: leadingIcon,
           onSelected: onSelected,
           trailingIcon: const Icon(Icons.keyboard_arrow_down),
-          selectedTrailingIcon: Icon(Icons.keyboard_arrow_up),
+          selectedTrailingIcon: const Icon(Icons.keyboard_arrow_up),
           dropdownMenuEntries: dropdownMenuEntries,
-          inputDecorationTheme: const InputDecorationTheme(
-            filled: true,
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12),
+          inputDecorationTheme: InputDecorationTheme(
+            filled: false,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: borderColor),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: borderColor),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: AppColors.primary(context)),
+            ),
           ),
         ),
       ],

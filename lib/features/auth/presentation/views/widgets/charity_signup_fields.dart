@@ -32,35 +32,32 @@ class _CharitySignupFieldsState extends State<CharitySignupFields> {
       child: Column(
         spacing: 18,
         children: [
-          LabelTextFormField(
-            label: AppText.organizationName, hintText: AppText.enterPatientName,
-            // validator: (value) => FormValidatorsAr.validateName(value),
-            // onSaved: ,
+          const LabelTextFormField(
+            label: AppText.organizationName,
+            hintText: AppText.enterPatientName,
           ),
-          LabelTextFormField(
+          const LabelTextFormField(
             label: AppText.phoneNumber,
             hintText: AppText.enterPhoneNumber,
-            // validator: (value) => FormValidatorsAr.validatePhoneNumber(value),
-            // onSaved: ,
+            keyboardType: TextInputType.phone,
+            prefixIcon: Icon(Icons.phone_android_outlined),
           ),
-          LabelTextFormField(
+          const LabelTextFormField(
             label: AppText.email,
             hintText: AppText.enterEmail,
-            // validator: (value) => FormValidatorsAr.emailValidator(value),
-            // onSaved: ,
+            keyboardType: TextInputType.emailAddress,
+            prefixIcon: Icon(Icons.email_outlined),
           ),
           AuthPasswordField(isObscure: isObscure),
-          LabelTextFormField(
-            label: AppText.contactNumber,
-            hintText: AppText.enterContactNumber,
-            // validator: (value) => FormValidatorsAr.validatePhoneNumber(value),
-            // onSaved: ,
-          ),
-          LabelTextFormField(
+          const LabelTextFormField(
             label: AppText.address,
             hintText: AppText.enterAddress,
-            // validator: (value) => FormValidatorsAr.validateAddress(value),
-            // onSaved: ,
+            prefixIcon: Icon(Icons.location_on_outlined),
+          ),
+          const LabelTextFormField(
+            label: AppText.contactNumber,
+            hintText: AppText.enterContactNumber,
+            keyboardType: TextInputType.phone,
           ),
           ValueListenableBuilder<String?>(
             valueListenable: selectedFieldsOfWork,

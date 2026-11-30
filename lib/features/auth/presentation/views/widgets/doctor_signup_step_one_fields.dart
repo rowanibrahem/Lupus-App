@@ -37,11 +37,19 @@ class _DoctorSignupStepOneFieldsState extends State<DoctorSignupStepOneFields> {
         LabelTextFormField(
           label: AppText.doctorName,
           hintText: AppText.enterPatientName,
-          //!:Todo validator: (value) => FormValidatorsAr.validateName(value),
-          //!:Todo onSaved: (value) => cubit.formData.email = value!.trim(),
         ),
-        LabelTextFormField(label: AppText.phoneNumber, hintText: AppText.enterPhoneNumber),
-        LabelTextFormField(label: AppText.email, hintText: AppText.enterEmail),
+        LabelTextFormField(
+          label: AppText.phoneNumber,
+          hintText: AppText.enterPhoneNumber,
+          keyboardType: TextInputType.phone,
+          prefixIcon: const Icon(Icons.phone_android_outlined),
+        ),
+        LabelTextFormField(
+          label: AppText.email,
+          hintText: AppText.enterEmail,
+          keyboardType: TextInputType.emailAddress,
+          prefixIcon: const Icon(Icons.email_outlined),
+        ),
         AuthPasswordField(isObscure: isObscure),
         AuthBirthdateField(birthDateNotifier: _birthDateNotifier),
         AuthCountryCityField(selectedCountry: selectedCountry, selectedCity: selectedCity),

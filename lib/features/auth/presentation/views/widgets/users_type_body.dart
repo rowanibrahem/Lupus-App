@@ -4,6 +4,7 @@ import 'package:lupus_app/core/services/navigation_service.dart';
 import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/custom_button.dart';
 import 'package:lupus_app/core/theme/styles.dart';
+import 'package:lupus_app/features/auth/presentation/views/widgets/already_have_account_text.dart';
 import 'package:lupus_app/features/auth/presentation/views/widgets/grid_list_user_type.dart';
 
 class UsersTypeBody extends StatefulWidget {
@@ -51,13 +52,18 @@ class _UsersTypeBodyState extends State<UsersTypeBody> {
             text: AppText.next,
             func: () {
               if (selectedIndex == -1) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('يرجى اختيار نوع الحساب أولاً')),
+                );
                 return;
               }
 
               NavigationService.navigateTo(routes[selectedIndex]);
             },
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 16),
+          const AlreadyHaveAccountText(),
+          const SizedBox(height: 16),
         ],
       ),
     );
