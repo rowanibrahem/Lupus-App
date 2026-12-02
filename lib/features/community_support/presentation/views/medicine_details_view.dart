@@ -13,11 +13,9 @@ import 'package:lupus_app/features/community_support/presentation/views/widgets/
 class MedicineDetailsView extends StatefulWidget {
   const MedicineDetailsView({
     super.key,
-    required this.communityId,
     required this.medicine,
   });
 
-  final String communityId;
   final MedicalNeedCase medicine;
 
   @override
@@ -48,10 +46,7 @@ class _MedicineDetailsViewState extends State<MedicineDetailsView> {
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: l10n.tr(
-          'الأنشطة والحالات المحتاجة',
-          'Activities & Needed Cases',
-        ),
+        title: l10n.tr('تواصل مع الحالة', 'Contact Case'),
       ),
       body: SafeArea(
         top: false,
@@ -91,7 +86,17 @@ class _MedicineDetailsViewState extends State<MedicineDetailsView> {
                     context,
                     Routes.charityChat,
                     arguments: {
-                      'communityId': widget.communityId,
+                      'threadId': medicine.chatThreadId,
+                      'peerName': medicine.isLinkedToCharity
+                          ? medicine.communityName!
+                          : medicine.title,
+                      'peerAvatar': medicine.isLinkedToCharity
+                          ? 'assets/images/chat6.png'
+                          : 'assets/images/chat1.png',
+                      'peerSubtitle': medicine.isLinkedToCharity
+                          ? l10n.tr('جمعية معتمدة', 'Verified Charity')
+                          : l10n.tr('تواصل مباشر', 'Direct Contact'),
+                      'isCharityChat': medicine.isLinkedToCharity,
                       'initialMessage': _messageController.text.trim(),
                     },
                   ),
@@ -101,10 +106,15 @@ class _MedicineDetailsViewState extends State<MedicineDetailsView> {
                     size: 18,
                   ),
                   label: Text(
-                    l10n.tr(
-                      'إرسال الرسالة عبر شات الجمعية',
-                      'Send Message via Charity Chat',
-                    ),
+                    medicine.isLinkedToCharity
+                        ? l10n.tr(
+                            'إرسال الرسالة عبر شات الجمعية',
+                            'Send Message via Charity Chat',
+                          )
+                        : l10n.tr(
+                            'محادثة مباشرة داخل التطبيق',
+                            'Direct In-App Chat',
+                          ),
                     style: Styles.text13WhiteW600(context)
                         .copyWith(color: AppColors.primary(context)),
                   ),
@@ -234,7 +244,9 @@ class _InfoCard extends StatelessWidget {
               const SizedBox(height: 12),
               _InfoRow(
                 label: l10n.tr('الجهة:', 'Entity:'),
-                value: l10n.tr(medicine.organizationLabel, 'Via Charity'),
+                value: medicine.isLinkedToCharity
+                    ? medicine.organizationLabel
+                    : l10n.tr('طلب مباشر من مستخدم', 'Direct User Request'),
               ),
               const SizedBox(height: 12),
               _InfoRow(

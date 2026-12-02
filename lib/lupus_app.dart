@@ -11,6 +11,7 @@ import 'package:lupus_app/core/theme/theme_cubit.dart';
 import 'package:lupus_app/features/auth/presentation/views/login_view.dart';
 import 'package:lupus_app/features/community_support/presentation/manager/community_support_cubit.dart';
 import 'package:lupus_app/features/psychological_support/presentation/manager/psychological_support_cubit.dart';
+import 'package:lupus_app/features/religion/presentation/views/widgets/religion_overlay_host.dart';
 
 class LupusApp extends StatelessWidget {
   const LupusApp({super.key});
@@ -32,6 +33,7 @@ class LupusApp extends StatelessWidget {
             return BlocBuilder<LanguageCubit, Locale>(
               builder: (context, locale) {
                 return MaterialApp(
+                  title: 'Lupus Care',
                   theme: AppTheme.lightTheme,
                   darkTheme: AppTheme.darkTheme,
                   themeMode: themeMode,
@@ -46,6 +48,10 @@ class LupusApp extends StatelessWidget {
                   debugShowCheckedModeBanner: false,
                   onGenerateRoute: AppRouter.generateRoute,
                   navigatorKey: NavigationService.navigatorKey,
+                  builder: (context, child) {
+                    if (child == null) return const SizedBox.shrink();
+                    return ReligionOverlayHost(child: child);
+                  },
                   home: const LoginView(),
                 );
               },

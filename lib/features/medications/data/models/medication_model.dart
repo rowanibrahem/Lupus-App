@@ -183,6 +183,55 @@ class MedicationDosePhase {
       mealTiming: mealTiming ?? this.mealTiming,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'startDate': normalizedStart.toIso8601String(),
+        'endDate': normalizedEnd?.toIso8601String(),
+        'dosage': dosage,
+        'quantityCount': quantityCount,
+        'quantityUnit': quantityUnit,
+        'frequency': frequency.name,
+        'doseTimes': doseTimes
+            .map((t) => {'hour': t.hour, 'minute': t.minute})
+            .toList(),
+        'mealTiming': mealTiming,
+      };
+
+  factory MedicationDosePhase.fromJson(Map<String, dynamic> json) {
+    final freqName = json['frequency'] as String? ?? 'daily';
+    final frequency = MedicationFrequency.values.firstWhere(
+      (f) => f.name == freqName,
+      orElse: () => MedicationFrequency.daily,
+    );
+
+    final rawTimes = (json['doseTimes'] as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (t) => TimeOfDay(
+            hour: t['hour'] as int? ?? 9,
+            minute: t['minute'] as int? ?? 0,
+          ),
+        )
+        .toList();
+
+    return MedicationDosePhase(
+      id: json['id'] as String? ?? '',
+      startDate: DateTime.tryParse(json['startDate'] as String? ?? '') ??
+          normalizeDate(DateTime.now()),
+      endDate: json['endDate'] != null
+          ? DateTime.tryParse(json['endDate'] as String)
+          : null,
+      dosage: json['dosage'] as String? ?? '',
+      quantityCount: (json['quantityCount'] as num?)?.toDouble() ?? 1,
+      quantityUnit: json['quantityUnit'] as String? ?? 'قرص',
+      frequency: frequency,
+      doseTimes: rawTimes.isEmpty
+          ? const [TimeOfDay(hour: 21, minute: 0)]
+          : rawTimes,
+      mealTiming: json['mealTiming'] as String? ?? 'قبل الفطار',
+    );
+  }
 }
 
 class MedicationModel {
@@ -296,6 +345,37 @@ class MedicationModel {
       createdAt: createdAt ?? this.createdAt,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'scientificName': scientificName,
+        'phases': phases.map((p) => p.toJson()).toList(),
+        'reminderBeforeMinutes': reminderBeforeMinutes,
+        'repeatReminderEveryMinutes': repeatReminderEveryMinutes,
+        'notes': notes,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  factory MedicationModel.fromJson(Map<String, dynamic> json) {
+    final parsedPhases = (json['phases'] as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .map(MedicationDosePhase.fromJson)
+        .toList();
+
+    return MedicationModel(
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      scientificName: json['scientificName'] as String?,
+      phases: parsedPhases,
+      reminderBeforeMinutes: json['reminderBeforeMinutes'] as int? ?? 15,
+      repeatReminderEveryMinutes:
+          json['repeatReminderEveryMinutes'] as int? ?? 15,
+      notes: json['notes'] as String?,
+      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
 }
 
 class DoseLogEntry {
@@ -312,6 +392,24 @@ class DoseLogEntry {
   });
 
   String get key => buildDoseKey(medicationId, date, timeIndex);
+
+  Map<String, dynamic> toJson() => {
+        'medicationId': medicationId,
+        'date': normalizeDate(date).toIso8601String(),
+        'timeIndex': timeIndex,
+        'takenAt': takenAt.toIso8601String(),
+      };
+
+  factory DoseLogEntry.fromJson(Map<String, dynamic> json) {
+    return DoseLogEntry(
+      medicationId: json['medicationId'] as String? ?? '',
+      date: DateTime.tryParse(json['date'] as String? ?? '') ??
+          normalizeDate(DateTime.now()),
+      timeIndex: json['timeIndex'] as int? ?? 0,
+      takenAt: DateTime.tryParse(json['takenAt'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
 }
 
 String buildDoseKey(String medicationId, DateTime date, int timeIndex) {

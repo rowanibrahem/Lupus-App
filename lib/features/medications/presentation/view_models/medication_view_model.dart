@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:lupus_app/core/services/local_notification_service.dart';
+import 'package:lupus_app/core/services/local_storage_service.dart';
 import 'package:lupus_app/features/medications/data/constants/lupus_encouragement_messages.dart';
 import 'package:lupus_app/features/medications/data/models/medication_model.dart';
 import 'package:uuid/uuid.dart';
@@ -51,6 +54,54 @@ class MedicationViewModel extends ChangeNotifier {
   DateTime _selectedDate = normalizeDate(DateTime.now());
   MedicationRangeMode _rangeMode = MedicationRangeMode.week;
   int _encouragementCounter = 0;
+  bool _isLoaded = false;
+
+  Future<void> loadFromStorage() async {
+    if (_isLoaded) return;
+    _isLoaded = true;
+
+    try {
+      final storage = LocalStorageService.instance;
+      final medsJson = storage.getMedicationsJson();
+      if (medsJson != null && medsJson.isNotEmpty) {
+        final decoded = jsonDecode(medsJson) as List<dynamic>;
+        _medications
+          ..clear()
+          ..addAll(
+            decoded
+                .whereType<Map<String, dynamic>>()
+                .map(MedicationModel.fromJson)
+                .where((m) => m.phases.isNotEmpty),
+          );
+      }
+
+      final logsJson = storage.getDoseLogsJson();
+      if (logsJson != null && logsJson.isNotEmpty) {
+        final decoded = jsonDecode(logsJson) as List<dynamic>;
+        _doseLogs.clear();
+        for (final item in decoded.whereType<Map<String, dynamic>>()) {
+          final entry = DoseLogEntry.fromJson(item);
+          _doseLogs[entry.key] = entry;
+        }
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Failed to load medications from SharedPreferences: $e');
+    }
+  }
+
+  Future<void> _persistToStorage() async {
+    try {
+      final storage = LocalStorageService.instance;
+      final medsJson = jsonEncode(_medications.map((m) => m.toJson()).toList());
+      final logsJson =
+          jsonEncode(_doseLogs.values.map((e) => e.toJson()).toList());
+      await storage.saveMedicationsJson(medsJson);
+      await storage.saveDoseLogsJson(logsJson);
+    } catch (e) {
+      debugPrint('Failed to save medications to SharedPreferences: $e');
+    }
+  }
 
   List<MedicationModel> get medications => List.unmodifiable(_medications);
   bool get isEmpty => _medications.isEmpty;
@@ -110,6 +161,7 @@ class MedicationViewModel extends ChangeNotifier {
 
     _medications.insert(0, medication);
     notifyListeners();
+    await _persistToStorage();
 
     await LocalNotificationService.instance.scheduleMedicationReminders(
       medication,
@@ -134,6 +186,7 @@ class MedicationViewModel extends ChangeNotifier {
     final normalizedUpdated = updated.copyWith(phases: sortedPhases);
     _medications[index] = normalizedUpdated;
     notifyListeners();
+    await _persistToStorage();
 
     await LocalNotificationService.instance.scheduleMedicationReminders(
       normalizedUpdated,
@@ -151,6 +204,7 @@ class MedicationViewModel extends ChangeNotifier {
     _medications.removeWhere((m) => m.id == id);
     _doseLogs.removeWhere((_, entry) => entry.medicationId == id);
     notifyListeners();
+    await _persistToStorage();
   }
 
   /// Marks a dose as taken, cancels all remaining follow-up reminders for that
@@ -178,6 +232,7 @@ class MedicationViewModel extends ChangeNotifier {
     final encouragement =
         LupusEncouragementMessages.pickForIndex(_encouragementCounter++);
     notifyListeners();
+    await _persistToStorage();
     return encouragement;
   }
 
@@ -190,6 +245,7 @@ class MedicationViewModel extends ChangeNotifier {
     final key = buildDoseKey(medicationId, normalizedDay, timeIndex);
     _doseLogs.remove(key);
     notifyListeners();
+    await _persistToStorage();
 
     final med = getById(medicationId);
     if (med != null) {

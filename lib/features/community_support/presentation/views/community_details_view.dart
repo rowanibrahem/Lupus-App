@@ -59,7 +59,12 @@ class CommunityDetailsView extends StatelessWidget {
                           onPressed: () => Navigator.pushNamed(
                             context,
                             Routes.charityChat,
-                            arguments: {'communityId': community.id},
+                            arguments: {
+                              'threadId': community.id,
+                              'peerName': community.name,
+                              'peerAvatar': community.logoAsset,
+                              'isCharityChat': true,
+                            },
                           ),
                           icon: Icon(
                             Icons.chat_bubble_outline_rounded,
@@ -116,8 +121,8 @@ class CommunityDetailsView extends StatelessWidget {
                           Flexible(
                             child: Text(
                               l10n.tr(
-                                'الانتقال للأنشطة والحالات المحتاجة',
-                                'Go to Activities & Needed Cases',
+                                'الانتقال لحالات الدعم المادي',
+                                'Go to Financial Support Cases',
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -188,23 +193,31 @@ class CommunityDetailsView extends StatelessWidget {
           ),
           itemBuilder: (context, index) {
             final service = community.availableServices[index];
-            final localizedLabel = switch (service.targetTabIndex) {
-              0 => l10n.tr('الدعم المادي', 'Financial Support'),
-              1 => l10n.tr('مساهمات', 'Contributions'),
-              2 => l10n.tr('أدوية', 'Medicines'),
-              _ => service.label,
-            };
+            final isFinancial = service.targetTabIndex == 0;
+            final localizedLabel = isFinancial
+                ? l10n.tr('الدعم المادي', 'Financial Support')
+                : l10n.tr('أدوية وتبرعات', 'Medicines & Donations');
             return ServiceCard(
               label: localizedLabel,
               icon: service.icon,
-              onTap: () => Navigator.pushNamed(
-                context,
-                Routes.activities,
-                arguments: {
-                  'communityId': community.id,
-                  'initialTabIndex': service.targetTabIndex ?? 0,
-                },
-              ),
+              onTap: () {
+                if (isFinancial) {
+                  Navigator.pushNamed(
+                    context,
+                    Routes.activities,
+                    arguments: {'communityId': community.id},
+                  );
+                } else {
+                  Navigator.pushNamed(
+                    context,
+                    Routes.communitySupport,
+                    arguments: {
+                      'initialMainTab': 1,
+                      'initialDonationsSubTab': 1,
+                    },
+                  );
+                }
+              },
             );
           },
         );

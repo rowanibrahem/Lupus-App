@@ -1,6 +1,6 @@
 {
-    "name": "lupus_app",
-    "short_name": "lupus_app",
+    "name": "Lupus Care",
+    "short_name": "Lupus Care",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

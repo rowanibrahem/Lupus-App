@@ -15,11 +15,19 @@ import 'package:lupus_app/features/community_support/presentation/manager/commun
 class CharityChatView extends StatefulWidget {
   const CharityChatView({
     super.key,
-    required this.communityId,
+    required this.threadId,
+    required this.peerName,
+    this.peerAvatar = 'assets/images/chat6.png',
+    this.peerSubtitle,
+    this.isCharityChat = true,
     this.initialMessage,
   });
 
-  final String communityId;
+  final String threadId;
+  final String peerName;
+  final String peerAvatar;
+  final String? peerSubtitle;
+  final bool isCharityChat;
   final String? initialMessage;
 
   @override
@@ -108,8 +116,9 @@ class _CharityChatViewState extends State<CharityChatView> {
     }
 
     context.read<CommunitySupportCubit>().sendChatMessage(
-          communityId: widget.communityId,
+          threadId: widget.threadId,
           text: text,
+          isCharityChat: widget.isCharityChat,
           imagePath: _pendingImagePath,
           attachmentName: _pendingAttachmentName,
         );
@@ -128,13 +137,12 @@ class _CharityChatViewState extends State<CharityChatView> {
     return BlocConsumer<CommunitySupportCubit, CommunitySupportState>(
       listener: (context, state) => _scrollToBottom(),
       builder: (context, state) {
-        final community = state.communityById(widget.communityId);
-        final messages = state.messagesForCommunity(widget.communityId);
+        final messages = state.messagesForThread(widget.threadId);
 
         return Scaffold(
           body: Column(
             children: [
-              _buildHeader(context, community),
+              _buildHeader(context),
               Expanded(
                 child: messages.isEmpty
                     ? Center(
@@ -142,8 +150,8 @@ class _CharityChatViewState extends State<CharityChatView> {
                           padding: const EdgeInsets.all(24),
                           child: Text(
                             l10n.tr(
-                              'ابدأ المحادثة مع ${community?.name ?? 'الجمعية'} للتنسيق أو التبرع 🤍',
-                              'Start chatting with ${community?.name ?? 'the charity'} to coordinate or donate 🤍',
+                              'ابدأ المحادثة مع ${widget.peerName} للتنسيق والاستلام 🤍',
+                              'Start chatting with ${widget.peerName} to coordinate 🤍',
                             ),
                             textAlign: TextAlign.center,
                             style: Styles.text12GrayW400(context),
@@ -218,9 +226,8 @@ class _CharityChatViewState extends State<CharityChatView> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, CommunityModel? community) {
+  Widget _buildHeader(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final l10n = context.l10n;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
@@ -278,21 +285,25 @@ class _CharityChatViewState extends State<CharityChatView> {
                 ),
                 child: ClipOval(
                   child: Image.asset(
-                    community?.logoAsset ?? 'assets/images/chat6.png',
+                    widget.peerAvatar,
                     fit: BoxFit.cover,
                   ),
                 ),
               ),
               const SizedBox(height: 12),
               Text(
-                community?.name ??
-                    l10n.tr(
-                      'جمعية دعم أمراض المناعة الذاتية',
-                      'Autoimmune Support Charity',
-                    ),
+                widget.peerName,
                 textAlign: TextAlign.center,
                 style: Styles.text16WhiteW700(context),
               ),
+              if (widget.peerSubtitle != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  widget.peerSubtitle!,
+                  textAlign: TextAlign.center,
+                  style: Styles.text12WhiteW400(context),
+                ),
+              ],
             ],
           ),
         ],
@@ -323,7 +334,7 @@ class _CharityChatViewState extends State<CharityChatView> {
               ),
             ),
             IconButton(
-              tooltip: l10n.tr('إرسال صورة دواء', 'Send Medicine Photo'),
+              tooltip: l10n.tr('إرسال صورة', 'Send Photo'),
               onPressed: _pickImage,
               icon: Icon(
                 Icons.image_outlined,

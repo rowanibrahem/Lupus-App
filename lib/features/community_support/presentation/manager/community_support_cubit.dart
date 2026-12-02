@@ -4,7 +4,9 @@ import 'package:lupus_app/features/community_support/data/models/community_model
 
 class CommunitySupportState {
   final List<CommunityModel> communities;
-  final Map<String, List<CharityChatMessage>> chatMessagesByCommunity;
+  final List<ContributionItem> publicContributions;
+  final List<MedicalNeedCase> publicMedicalCases;
+  final Map<String, List<CharityChatMessage>> chatMessagesByThread;
   final List<DonationReceipt> donationHistory;
   final CommunityUserRole userRole;
   final String currentUserName;
@@ -12,7 +14,9 @@ class CommunitySupportState {
 
   const CommunitySupportState({
     required this.communities,
-    required this.chatMessagesByCommunity,
+    required this.publicContributions,
+    required this.publicMedicalCases,
+    required this.chatMessagesByThread,
     this.donationHistory = const [],
     this.userRole = CommunityUserRole.donor,
     this.currentUserName = 'أمل محمد',
@@ -35,13 +39,22 @@ class CommunitySupportState {
     return null;
   }
 
-  List<CharityChatMessage> messagesForCommunity(String communityId) {
-    return chatMessagesByCommunity[communityId] ?? const [];
+  List<CharityChatMessage> messagesForThread(String threadId) {
+    return chatMessagesByThread[threadId] ?? const [];
+  }
+
+  ContributionItem? contributionById(String id) {
+    for (final item in publicContributions) {
+      if (item.id == id) return item;
+    }
+    return null;
   }
 
   CommunitySupportState copyWith({
     List<CommunityModel>? communities,
-    Map<String, List<CharityChatMessage>>? chatMessagesByCommunity,
+    List<ContributionItem>? publicContributions,
+    List<MedicalNeedCase>? publicMedicalCases,
+    Map<String, List<CharityChatMessage>>? chatMessagesByThread,
     List<DonationReceipt>? donationHistory,
     CommunityUserRole? userRole,
     String? currentUserName,
@@ -49,8 +62,9 @@ class CommunitySupportState {
   }) {
     return CommunitySupportState(
       communities: communities ?? this.communities,
-      chatMessagesByCommunity:
-          chatMessagesByCommunity ?? this.chatMessagesByCommunity,
+      publicContributions: publicContributions ?? this.publicContributions,
+      publicMedicalCases: publicMedicalCases ?? this.publicMedicalCases,
+      chatMessagesByThread: chatMessagesByThread ?? this.chatMessagesByThread,
       donationHistory: donationHistory ?? this.donationHistory,
       userRole: userRole ?? this.userRole,
       currentUserName: currentUserName ?? this.currentUserName,
@@ -106,42 +120,62 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
     ));
   }
 
+  void toggleContributionStatus(String contributionId) {
+    final updated = state.publicContributions.map((item) {
+      if (item.id != contributionId) return item;
+      final nextStatus = item.isDelivered
+          ? ContributionStatus.available
+          : ContributionStatus.delivered;
+      return item.copyWith(status: nextStatus);
+    }).toList();
+    emit(state.copyWith(publicContributions: updated));
+  }
+
   void addContribution({
-    required String communityId,
+    String? communityId,
     required String title,
     required String description,
     required String phone,
-    String? medicineName,
+    DonationItemCategory category = DonationItemCategory.medicine,
+    String? itemName,
     String? quantity,
     String? expiryDate,
+    String? location,
     String? localImagePath,
     String? attachmentName,
   }) {
+    final linkedCommunity = communityId != null && communityId.isNotEmpty
+        ? state.communityById(communityId)
+        : null;
+
     final item = ContributionItem(
       id: 'contrib_${DateTime.now().millisecondsSinceEpoch}',
       title: title.trim(),
       description: description.trim(),
       donorName: state.currentUserName,
+      donorAvatar: state.currentUserAvatar,
       phone: phone.trim(),
-      medicineName: medicineName?.trim().isEmpty ?? true
-          ? null
-          : medicineName!.trim(),
+      category: category,
+      status: ContributionStatus.available,
+      itemName: itemName?.trim().isEmpty ?? true ? null : itemName!.trim(),
       quantity: quantity?.trim().isEmpty ?? true ? null : quantity!.trim(),
       expiryDate: expiryDate?.trim().isEmpty ?? true ? null : expiryDate!.trim(),
-      image: 'assets/images/medicine_illustration.png',
+      location: location?.trim().isEmpty ?? true
+          ? linkedCommunity?.location
+          : location!.trim(),
+      communityId: linkedCommunity?.id,
+      communityName: linkedCommunity?.name,
+      image: category == DonationItemCategory.medicine
+          ? 'assets/images/medicine_illustration.png'
+          : 'assets/images/charity_illustration.png',
       localImagePath: localImagePath,
       attachmentName: attachmentName,
       createdAt: DateTime.now(),
     );
 
-    final updatedCommunities = state.communities.map((community) {
-      if (community.id != communityId) return community;
-      return community.copyWith(
-        contributions: [item, ...community.contributions],
-      );
-    }).toList();
-
-    emit(state.copyWith(communities: updatedCommunities));
+    emit(state.copyWith(
+      publicContributions: [item, ...state.publicContributions],
+    ));
   }
 
   void addFinancialSupportCase({
@@ -173,22 +207,34 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
   }
 
   void addMedicalNeedCase({
-    required String communityId,
+    String? communityId,
     required String title,
     required String description,
     required MedicalCaseType caseType,
     required CaseUrgency urgency,
     required String phone,
+    String? location,
     String? localImagePath,
   }) {
+    final linkedCommunity = communityId != null && communityId.isNotEmpty
+        ? state.communityById(communityId)
+        : null;
+
     final newCase = MedicalNeedCase(
       id: 'med_${DateTime.now().millisecondsSinceEpoch}',
       title: title.trim(),
       description: description.trim(),
       caseType: caseType,
-      organizationLabel: 'عبر جمعية',
+      organizationLabel: linkedCommunity != null
+          ? 'عبر ${linkedCommunity.name}'
+          : 'طلب مباشر من مستخدم',
+      communityId: linkedCommunity?.id,
+      communityName: linkedCommunity?.name,
       urgency: urgency,
       phone: phone.trim(),
+      location: location?.trim().isEmpty ?? true
+          ? linkedCommunity?.location
+          : location!.trim(),
       image: caseType == MedicalCaseType.bloodDonation
           ? 'assets/images/blood_illustration.png'
           : 'assets/images/medicine_illustration.png',
@@ -196,19 +242,15 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
       createdAt: DateTime.now(),
     );
 
-    final updatedCommunities = state.communities.map((community) {
-      if (community.id != communityId) return community;
-      return community.copyWith(
-        medicines: [newCase, ...community.medicines],
-      );
-    }).toList();
-
-    emit(state.copyWith(communities: updatedCommunities));
+    emit(state.copyWith(
+      publicMedicalCases: [newCase, ...state.publicMedicalCases],
+    ));
   }
 
   void sendChatMessage({
-    required String communityId,
+    required String threadId,
     required String text,
+    bool isCharityChat = true,
     String? imagePath,
     String? attachmentName,
   }) {
@@ -225,21 +267,22 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
     );
 
     final currentList = List<CharityChatMessage>.from(
-      state.chatMessagesByCommunity[communityId] ?? const [],
+      state.chatMessagesByThread[threadId] ?? const [],
     )..add(userMsg);
 
     final updatedMap = Map<String, List<CharityChatMessage>>.from(
-      state.chatMessagesByCommunity,
-    )..[communityId] = currentList;
+      state.chatMessagesByThread,
+    )..[threadId] = currentList;
 
-    emit(state.copyWith(chatMessagesByCommunity: updatedMap));
+    emit(state.copyWith(chatMessagesByThread: updatedMap));
 
-    // Simulated helpful charity reply
     Future.delayed(const Duration(milliseconds: 900), () {
       if (isClosed) return;
-      final replyText = imagePath != null
-          ? 'شكرًا جزيلاً لمساهمتك الكريمة 🤍 تم استلام الصورة وجاري التنسيق معك لاستلام الدواء وتوصيله للحالة المحتاجة.'
-          : 'أهلاً بك 🤍 تم استلام رسالتك، وسيتواصل معك أحد مسؤولي الجمعية خلال دقائق للتنسيق.';
+      final replyText = isCharityChat
+          ? (imagePath != null
+              ? 'شكرًا جزيلاً لمساهمتك الكريمة 🤍 تم استلام الصورة وجاري التنسيق معك لاستلام الدواء وتوصيله للحالة المحتاجة.'
+              : 'أهلاً بك 🤍 تم استلام رسالتك، وسيتواصل معك أحد مسؤولي الجمعية خلال دقائق للتنسيق.')
+          : 'أهلاً بك 🤍 شفت رسالتك، متاح نتفق على ميعاد ومكان مناسب للاستلام في أقرب وقت.';
       final replyMsg = CharityChatMessage(
         id: 'reply_${DateTime.now().millisecondsSinceEpoch}',
         text: replyText,
@@ -247,12 +290,12 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
         sentAt: DateTime.now(),
       );
       final latestList = List<CharityChatMessage>.from(
-        state.chatMessagesByCommunity[communityId] ?? const [],
+        state.chatMessagesByThread[threadId] ?? const [],
       )..add(replyMsg);
       final latestMap = Map<String, List<CharityChatMessage>>.from(
-        state.chatMessagesByCommunity,
-      )..[communityId] = latestList;
-      emit(state.copyWith(chatMessagesByCommunity: latestMap));
+        state.chatMessagesByThread,
+      )..[threadId] = latestList;
+      emit(state.copyWith(chatMessagesByThread: latestMap));
     });
   }
 
@@ -279,11 +322,6 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
             label: 'أدوية',
             targetTabIndex: 2,
           ),
-          CommunityServiceItem(
-            icon: Icons.handshake_outlined,
-            label: 'مساهمات',
-            targetTabIndex: 1,
-          ),
         ],
         contactMethods: const [
           CommunityContactMethod(
@@ -309,7 +347,7 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
             description:
                 'مريضة ذئبة غير قادرة على توفير تكاليف العلاج الشهرية.\nساهم معنا في تخفيف العبء ومساعدتها على استكمال علاجها.',
             targetAmount: 3000,
-            collectedAmount: 2100, // 70%, remaining 900ج
+            collectedAmount: 2100,
             image: 'assets/images/charity_illustration.png',
             createdAt: now.subtract(const Duration(days: 2)),
           ),
@@ -319,71 +357,18 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
             description:
                 'مريضة ذئبة تحتاج لإجراء فحوصات دورية وتوفير جلسات علاجية عاجلة.\nمساهمتك تصنع فرقاً حقيقياً.',
             targetAmount: 6000,
-            collectedAmount: 3000, // 50%, remaining 3000ج
+            collectedAmount: 3000,
             image: 'assets/images/charity_illustration.png',
             createdAt: now.subtract(const Duration(days: 4)),
           ),
           FinancialSupportCase(
             id: 'fin_3',
             title: 'دعم تكاليف أدوية شهرية',
-            description:
-                'تغطية روشتة علاج شهرية لحالة مسجلة لدى الجمعية.',
+            description: 'تغطية روشتة علاج شهرية لحالة مسجلة لدى الجمعية.',
             targetAmount: 1500,
-            collectedAmount: 1275, // 85%, remaining 225ج
+            collectedAmount: 1275,
             image: 'assets/images/charity_illustration.png',
             createdAt: now.subtract(const Duration(days: 5)),
-          ),
-        ],
-        contributions: [
-          ContributionItem(
-            id: 'contrib_1',
-            title: 'متبرع فردي يعرض دواء خاص بمرض الذئبة',
-            description: 'متوفر دواء سليسليبت 500 (علبتان بحالة ممتازة)',
-            donorName: 'أحمد محمود',
-            phone: '01012345678',
-            medicineName: 'CellCept 500mg',
-            quantity: 'علبتان',
-            expiryDate: '12/2027',
-            image: 'assets/images/blood_illustration.png',
-            createdAt: now.subtract(const Duration(hours: 6)),
-          ),
-          ContributionItem(
-            id: 'contrib_2',
-            title: 'متبرع فردي يعرض دواء بلاكونيل 200',
-            description: 'متوفر دواء بلاكونيل 200 مجم - عبوة مغلقة غير مستخدمة',
-            donorName: 'سارة علي',
-            phone: '01122334455',
-            medicineName: 'Plaquenil 200mg',
-            quantity: 'عبوة واحدة',
-            expiryDate: '08/2027',
-            image: 'assets/images/medicine_illustration.png',
-            createdAt: now.subtract(const Duration(days: 1)),
-          ),
-        ],
-        medicines: [
-          MedicalNeedCase(
-            id: 'med_1',
-            title: 'حالة دواء مسجّلة',
-            description:
-                'حالة مسجّلة لدى الجمعية لمريضة ذئبة بحاجة إلى دواء ضروري لاستكمال العلاج',
-            caseType: MedicalCaseType.medicine,
-            organizationLabel: 'عبر جمعية',
-            urgency: CaseUrgency.urgent,
-            phone: '01027778899',
-            image: 'assets/images/medicine_illustration.png',
-            createdAt: now.subtract(const Duration(hours: 5)),
-          ),
-          MedicalNeedCase(
-            id: 'med_2',
-            title: 'فرصة أجر... تبرع بالدم',
-            description:
-                'مطلوب متبرعين بالدم بشكل عاجل (فصيلة O+ أو A+) لدعم حالة مرضية.',
-            caseType: MedicalCaseType.bloodDonation,
-            organizationLabel: 'عبر جمعية',
-            urgency: CaseUrgency.urgent,
-            phone: '01027778899',
-            image: 'assets/images/blood_illustration.png',
-            createdAt: now.subtract(const Duration(hours: 10)),
           ),
         ],
       ),
@@ -431,34 +416,109 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
             createdAt: now.subtract(const Duration(days: 3)),
           ),
         ],
-        contributions: [
-          ContributionItem(
-            id: 'contrib_201',
-            title: 'متبرع يعرض دواء أزاثيوبرين 50',
-            description: 'متوفر شرائط دواء Azathioprine 50mg صالحة للاستخدام',
-            donorName: 'منة الله حسن',
-            phone: '01298765432',
-            medicineName: 'Azathioprine 50mg',
-            quantity: '3 شرائط',
-            expiryDate: '10/2027',
-            image: 'assets/images/medicine_illustration.png',
-            createdAt: now.subtract(const Duration(days: 1)),
-          ),
-        ],
-        medicines: [
-          MedicalNeedCase(
-            id: 'med_201',
-            title: 'حالة دواء مسجّلة',
-            description:
-                'مطلوب توفير دواء بلاكونيل 200 مجم لحالة مسجلة بالجمعية.',
-            caseType: MedicalCaseType.medicine,
-            organizationLabel: 'عبر جمعية',
-            urgency: CaseUrgency.urgent,
-            phone: '01234567890',
-            image: 'assets/images/medicine_illustration.png',
-            createdAt: now.subtract(const Duration(days: 1)),
-          ),
-        ],
+      ),
+    ];
+
+    final publicContributions = [
+      ContributionItem(
+        id: 'contrib_1',
+        title: 'متبرع فردي يعرض دواء خاص بمرض الذئبة',
+        description: 'متوفر دواء سليسليبت 500 (علبتان بحالة ممتازة - تسليم مباشر)',
+        donorName: 'أحمد محمود',
+        donorAvatar: 'assets/images/chat3.png',
+        phone: '01012345678',
+        category: DonationItemCategory.medicine,
+        status: ContributionStatus.available,
+        itemName: 'CellCept 500mg',
+        quantity: 'علبتان',
+        expiryDate: '12/2027',
+        location: 'القاهرة - مدينة نصر',
+        communityId: null,
+        communityName: null,
+        image: 'assets/images/medicine_illustration.png',
+        createdAt: now.subtract(const Duration(hours: 6)),
+      ),
+      ContributionItem(
+        id: 'contrib_2',
+        title: 'متبرع فردي يعرض دواء بلاكونيل 200',
+        description: 'متوفر دواء بلاكونيل 200 مجم - عبوة مغلقة غير مستخدمة',
+        donorName: 'أمل محمد', // Owned by current user so status toggle can be tested immediately!
+        donorAvatar: 'assets/images/chat1.png',
+        phone: '01122334455',
+        category: DonationItemCategory.medicine,
+        status: ContributionStatus.available,
+        itemName: 'Plaquenil 200mg',
+        quantity: 'عبوة واحدة',
+        expiryDate: '08/2027',
+        location: 'القاهرة - المعادي',
+        communityId: 'comm_1',
+        communityName: 'جمعية دعم أمراض المناعة الذاتية',
+        image: 'assets/images/blood_illustration.png',
+        createdAt: now.subtract(const Duration(days: 1)),
+      ),
+      ContributionItem(
+        id: 'contrib_3',
+        title: 'تبرع بجهاز قياس ضغط رقمي',
+        description: 'جهاز قياس ضغط بحالة ممتازة للتبرع لأي مريض محتاجه',
+        donorName: 'منة الله حسن',
+        donorAvatar: 'assets/images/chat4.png',
+        phone: '01298765432',
+        category: DonationItemCategory.medicalSupplies,
+        status: ContributionStatus.available,
+        itemName: 'جهاز قياس ضغط ديجيتال',
+        quantity: '1 جهاز',
+        location: 'الجيزة - الدقي',
+        communityId: null,
+        communityName: null,
+        image: 'assets/images/charity_illustration.png',
+        createdAt: now.subtract(const Duration(days: 2)),
+      ),
+    ];
+
+    final publicMedicalCases = [
+      MedicalNeedCase(
+        id: 'med_1',
+        title: 'حالة دواء مسجّلة',
+        description:
+            'حالة مسجّلة لمريضة ذئبة بحاجة إلى دواء ضروري لاستكمال العلاج',
+        caseType: MedicalCaseType.medicine,
+        organizationLabel: 'عبر جمعية دعم أمراض المناعة الذاتية',
+        communityId: 'comm_1',
+        communityName: 'جمعية دعم أمراض المناعة الذاتية',
+        urgency: CaseUrgency.urgent,
+        phone: '01027778899',
+        location: 'القاهرة - مدينة نصر',
+        image: 'assets/images/medicine_illustration.png',
+        createdAt: now.subtract(const Duration(hours: 5)),
+      ),
+      MedicalNeedCase(
+        id: 'med_2',
+        title: 'فرصة أجر... تبرع بالدم',
+        description:
+            'مطلوب متبرعين بالدم بشكل عاجل (فصيلة O+ أو A+) لدعم حالة مرضية.',
+        caseType: MedicalCaseType.bloodDonation,
+        organizationLabel: 'طلب مباشر من مستخدم',
+        communityId: null,
+        communityName: null,
+        urgency: CaseUrgency.urgent,
+        phone: '01099887766',
+        location: 'الإسكندرية - سموحة',
+        image: 'assets/images/blood_illustration.png',
+        createdAt: now.subtract(const Duration(hours: 10)),
+      ),
+      MedicalNeedCase(
+        id: 'med_3',
+        title: 'مطلوب دواء بلاكونيل 200 مجم',
+        description: 'مطلوب توفير عبوة بلاكونيل 200 مجم لحالة مسجلة بالجمعية.',
+        caseType: MedicalCaseType.medicine,
+        organizationLabel: 'عبر جمعية الأمل لمرضى الذئبة الحمراء',
+        communityId: 'comm_2',
+        communityName: 'جمعية الأمل لمرضى الذئبة الحمراء',
+        urgency: CaseUrgency.urgent,
+        phone: '01234567890',
+        location: 'الجيزة - الدقي',
+        image: 'assets/images/medicine_illustration.png',
+        createdAt: now.subtract(const Duration(days: 1)),
       ),
     ];
 
@@ -489,7 +549,9 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
 
     return CommunitySupportState(
       communities: communities,
-      chatMessagesByCommunity: initialChats,
+      publicContributions: publicContributions,
+      publicMedicalCases: publicMedicalCases,
+      chatMessagesByThread: initialChats,
     );
   }
 }

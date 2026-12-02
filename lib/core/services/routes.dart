@@ -52,6 +52,21 @@ class Routes {
   static const symptomDoctorReport = "/symptomDoctorReport";
   static const diary = "/diary";
   static const addDiaryEntry = "/addDiaryEntry";
+  static const pharmacies = "/pharmacies";
+  static const pharmacyDetails = "/pharmacyDetails";
+  static const pharmacyChat = "/pharmacyChat";
+  static const doctors = "/doctors";
+  static const doctorDetails = "/doctorDetails";
+  static const awareness = "/awareness";
+  static const awarenessSymptomDetails = "/awarenessSymptomDetails";
+  static const awarenessArticleDetails = "/awarenessArticleDetails";
+  static const awarenessDrugDetails = "/awarenessDrugDetails";
+  static const adhkarCategory = "/adhkarCategory";
+  static const floatingTasbih = "/floatingTasbih";
+  static const hijriEvents = "/hijriEvents";
+  static const scholarTalksAll = "/scholarTalksAll";
+  static const nutrition = "/nutrition";
+  static const healthyDessertDetails = "/healthyDessertDetails";
   
 
 // ListenAndRelaxView

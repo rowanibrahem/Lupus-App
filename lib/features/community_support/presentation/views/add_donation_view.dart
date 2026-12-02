@@ -14,42 +14,56 @@ import 'package:lupus_app/features/community_support/presentation/manager/commun
 class AddDonationView extends StatefulWidget {
   const AddDonationView({
     super.key,
-    required this.communityId,
-    this.initialTabIndex = 1,
+    this.communityId,
+    this.isCharityContext = false,
+    this.initialSubTab = 0,
   });
 
-  final String communityId;
-  final int initialTabIndex;
+  final String? communityId;
+  final bool isCharityContext;
+  final int initialSubTab; // 0 = Offer Donation, 1 = Request Medicine/Blood
 
   @override
   State<AddDonationView> createState() => _AddDonationViewState();
 }
 
-enum _CharityPostCategory { financial, medicine, blood }
+enum _PostMode { offerDonation, financialCase, medicineNeed, bloodNeed }
 
 class _AddDonationViewState extends State<AddDonationView> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _phoneController = TextEditingController();
-  final _medicineNameController = TextEditingController();
+  final _itemNameController = TextEditingController();
   final _quantityController = TextEditingController();
   final _expiryController = TextEditingController();
+  final _locationController = TextEditingController();
   final _targetAmountController = TextEditingController();
 
   final ImagePicker _imagePicker = ImagePicker();
   String? _selectedImagePath;
   String? _attachmentName;
 
-  late _CharityPostCategory _charityCategory;
+  late _PostMode _postMode;
+  DonationItemCategory _itemCategory = DonationItemCategory.medicine;
   CaseUrgency _urgency = CaseUrgency.urgent;
+  String? _selectedCommunityId; // null = General / Direct (no charity)
+  bool _confirmedMedicineSafety = false;
 
   @override
   void initState() {
     super.initState();
-    _charityCategory = widget.initialTabIndex == 0
-        ? _CharityPostCategory.financial
-        : _CharityPostCategory.medicine;
+    _selectedCommunityId = widget.communityId;
+    final cubit = context.read<CommunitySupportCubit>();
+    final isCharityRole = cubit.state.userRole == CommunityUserRole.charity;
+
+    if (widget.isCharityContext && isCharityRole) {
+      _postMode = _PostMode.financialCase;
+    } else if (!widget.isCharityContext && widget.initialSubTab == 1) {
+      _postMode = _PostMode.medicineNeed;
+    } else {
+      _postMode = _PostMode.offerDonation;
+    }
   }
 
   @override
@@ -57,9 +71,10 @@ class _AddDonationViewState extends State<AddDonationView> {
     _titleController.dispose();
     _descriptionController.dispose();
     _phoneController.dispose();
-    _medicineNameController.dispose();
+    _itemNameController.dispose();
     _quantityController.dispose();
     _expiryController.dispose();
+    _locationController.dispose();
     _targetAmountController.dispose();
     super.dispose();
   }
@@ -78,7 +93,8 @@ class _AddDonationViewState extends State<AddDonationView> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.tr('تعذر فتح معرض الصور', 'Could not open gallery')),
+          content:
+              Text(l10n.tr('تعذر فتح معرض الصور', 'Could not open gallery')),
         ),
       );
     }
@@ -105,17 +121,32 @@ class _AddDonationViewState extends State<AddDonationView> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = context.l10n;
     final cubit = context.read<CommunitySupportCubit>();
-    final community = cubit.state.communityById(widget.communityId);
 
-    if (state.userRole == CommunityUserRole.donor) {
-      final rawDesc = _descriptionController.text.trim();
-      final medName = _medicineNameController.text.trim();
+    if (_postMode == _PostMode.offerDonation) {
+      if (_itemCategory == DonationItemCategory.medicine &&
+          !_confirmedMedicineSafety) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.tr(
+                'يرجى تأكيد سلامة الدواء وصلاحيته قبل النشر',
+                'Please confirm medicine safety and validity before posting',
+              ),
+            ),
+            backgroundColor: AppColors.errorColor,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
+      final itemName = _itemNameController.text.trim();
       final title = _titleController.text.trim().isNotEmpty
           ? _titleController.text.trim()
-          : (medName.isNotEmpty
+          : (itemName.isNotEmpty
               ? l10n.tr(
-                  'متبرع فردي يعرض دواء $medName',
-                  'Individual donor offering $medName',
+                  'متبرع فردي يعرض $itemName',
+                  'Individual donor offering $itemName',
                 )
               : l10n.tr(
                   'متبرع فردي يعرض مساهمة للمرضى',
@@ -123,13 +154,15 @@ class _AddDonationViewState extends State<AddDonationView> {
                 ));
 
       cubit.addContribution(
-        communityId: widget.communityId,
+        communityId: _selectedCommunityId,
         title: title,
-        description: rawDesc,
+        description: _descriptionController.text.trim(),
         phone: _phoneController.text.trim(),
-        medicineName: medName,
+        category: _itemCategory,
+        itemName: itemName,
         quantity: _quantityController.text.trim(),
         expiryDate: _expiryController.text.trim(),
+        location: _locationController.text.trim(),
         localImagePath: _selectedImagePath,
         attachmentName: _attachmentName,
       );
@@ -138,22 +171,26 @@ class _AddDonationViewState extends State<AddDonationView> {
         SnackBar(
           content: Text(
             l10n.tr(
-              'تم نشر مساهمتك بنجاح 🤍 جزاك الله خيراً',
-              'Your contribution has been published 🤍 Thank you!',
+              'تم نشر تبرعك بنجاح 🤍 جزاك الله خيراً',
+              'Your donation has been published 🤍 Thank you!',
             ),
           ),
           backgroundColor: AppColors.successColor,
           behavior: SnackBarBehavior.floating,
         ),
       );
-      Navigator.pop(context, 1);
+      Navigator.pop(context, 0); // Switch to مساهمات sub-tab
       return;
     }
 
-    if (_charityCategory == _CharityPostCategory.financial) {
+    if (_postMode == _PostMode.financialCase) {
+      final targetCommunityId = _selectedCommunityId ??
+          widget.communityId ??
+          (state.communities.isNotEmpty ? state.communities.first.id : null);
+      if (targetCommunityId == null) return;
       final target = double.tryParse(_targetAmountController.text.trim()) ?? 0;
       cubit.addFinancialSupportCase(
-        communityId: widget.communityId,
+        communityId: targetCommunityId,
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         targetAmount: target,
@@ -171,35 +208,41 @@ class _AddDonationViewState extends State<AddDonationView> {
           behavior: SnackBarBehavior.floating,
         ),
       );
-      Navigator.pop(context, 0);
-    } else {
-      cubit.addMedicalNeedCase(
-        communityId: widget.communityId,
-        title: _titleController.text.trim(),
-        description: _descriptionController.text.trim(),
-        caseType: _charityCategory == _CharityPostCategory.blood
-            ? MedicalCaseType.bloodDonation
-            : MedicalCaseType.medicine,
-        urgency: _urgency,
-        phone: _phoneController.text.trim().isNotEmpty
-            ? _phoneController.text.trim()
-            : (community?.primaryPhone ?? '01027778899'),
-        localImagePath: _selectedImagePath,
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.tr(
-              'تم نشر الحالة بنجاح في قسم الأدوية',
-              'Case published in Medicines tab successfully',
-            ),
-          ),
-          backgroundColor: AppColors.successColor,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      Navigator.pop(context, 2);
+      Navigator.pop(context);
+      return;
     }
+
+    // Medicine need or Blood need
+    final linkedCommunity = _selectedCommunityId != null
+        ? state.communityById(_selectedCommunityId!)
+        : null;
+    cubit.addMedicalNeedCase(
+      communityId: _selectedCommunityId,
+      title: _titleController.text.trim(),
+      description: _descriptionController.text.trim(),
+      caseType: _postMode == _PostMode.bloodNeed
+          ? MedicalCaseType.bloodDonation
+          : MedicalCaseType.medicine,
+      urgency: _urgency,
+      phone: _phoneController.text.trim().isNotEmpty
+          ? _phoneController.text.trim()
+          : (linkedCommunity?.primaryPhone ?? '01027778899'),
+      location: _locationController.text.trim(),
+      localImagePath: _selectedImagePath,
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.tr(
+            'تم نشر الحالة بنجاح في قسم الأدوية والحالات',
+            'Case published in Medicines & Cases tab',
+          ),
+        ),
+        backgroundColor: AppColors.successColor,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    Navigator.pop(context, 1); // Switch to أدوية وحالات sub-tab
   }
 
   @override
@@ -207,14 +250,16 @@ class _AddDonationViewState extends State<AddDonationView> {
     final l10n = context.l10n;
     return BlocBuilder<CommunitySupportCubit, CommunitySupportState>(
       builder: (context, state) {
-        final isCharity = state.userRole == CommunityUserRole.charity;
-        final community = state.communityById(widget.communityId);
+        final isCharityRole = state.userRole == CommunityUserRole.charity;
+        final activeCommunity = _selectedCommunityId != null
+            ? state.communityById(_selectedCommunityId!)
+            : null;
 
         return Scaffold(
           appBar: CustomAppBar(
-            title: isCharity
-                ? l10n.tr('إضافة حالة جديدة', 'Add New Case')
-                : l10n.tr('أضف تبرعك', 'Add Your Donation'),
+            title: _postMode == _PostMode.offerDonation
+                ? l10n.tr('أضف تبرعك', 'Add Your Donation')
+                : l10n.tr('إضافة حالة جديدة', 'Add New Case'),
           ),
           body: SafeArea(
             top: false,
@@ -225,13 +270,14 @@ class _AddDonationViewState extends State<AddDonationView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // ── Author Header ───────────────────────────
                     Row(
                       children: [
                         CircleAvatar(
                           radius: 22,
                           backgroundImage: AssetImage(
-                            isCharity
-                                ? (community?.logoAsset ??
+                            widget.isCharityContext && isCharityRole
+                                ? (activeCommunity?.logoAsset ??
                                     'assets/images/chat6.png')
                                 : state.currentUserAvatar,
                           ),
@@ -242,19 +288,22 @@ class _AddDonationViewState extends State<AddDonationView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                isCharity
-                                    ? (community?.name ??
+                                widget.isCharityContext && isCharityRole
+                                    ? (activeCommunity?.name ??
                                         l10n.tr('الجمعية', 'Charity'))
                                     : state.currentUserName,
                                 style: Styles.text14BlackW700(context),
                               ),
                               Text(
-                                isCharity
+                                widget.isCharityContext && isCharityRole
                                     ? l10n.tr(
                                         'حساب جمعية معتمدة',
                                         'Verified Charity Account',
                                       )
-                                    : l10n.tr('متبرع فردي', 'Individual Donor'),
+                                    : l10n.tr(
+                                        'مستخدم التطبيق (تبرع مباشر أو عبر جمعية)',
+                                        'App User (Direct or via Charity)',
+                                      ),
                                 style: Styles.text12GrayW400(context),
                               ),
                             ],
@@ -262,43 +311,154 @@ class _AddDonationViewState extends State<AddDonationView> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
-                    if (isCharity) ...[
-                      Text(
-                        l10n.tr('نوع الحالة', 'Case Type'),
-                        style: Styles.text14BlackW700(context),
-                      ),
-                      const SizedBox(height: 10),
+                    const SizedBox(height: 18),
+
+                    // ── Post Mode Selector ──────────────────────
+                    Text(
+                      l10n.tr('نوع النشر', 'Post Type'),
+                      style: Styles.text14BlackW700(context),
+                    ),
+                    const SizedBox(height: 10),
+                    if (widget.isCharityContext && isCharityRole)
                       Row(
                         children: [
-                          _buildCategoryChip(
+                          _buildModeChip(
                             label: l10n.tr('دعم مادي', 'Financial'),
-                            selected: _charityCategory ==
-                                _CharityPostCategory.financial,
-                            onTap: () => setState(() => _charityCategory =
-                                _CharityPostCategory.financial),
+                            selected: _postMode == _PostMode.financialCase,
+                            onTap: () => setState(
+                                () => _postMode = _PostMode.financialCase),
                           ),
                           const SizedBox(width: 8),
-                          _buildCategoryChip(
+                          _buildModeChip(
                             label: l10n.tr('حالة دواء', 'Medicine'),
-                            selected: _charityCategory ==
-                                _CharityPostCategory.medicine,
-                            onTap: () => setState(() => _charityCategory =
-                                _CharityPostCategory.medicine),
+                            selected: _postMode == _PostMode.medicineNeed,
+                            onTap: () => setState(
+                                () => _postMode = _PostMode.medicineNeed),
                           ),
                           const SizedBox(width: 8),
-                          _buildCategoryChip(
+                          _buildModeChip(
                             label: l10n.tr('تبرع بالدم', 'Blood'),
-                            selected:
-                                _charityCategory == _CharityPostCategory.blood,
-                            onTap: () => setState(() =>
-                                _charityCategory = _CharityPostCategory.blood),
+                            selected: _postMode == _PostMode.bloodNeed,
+                            onTap: () =>
+                                setState(() => _postMode = _PostMode.bloodNeed),
+                          ),
+                        ],
+                      )
+                    else
+                      Row(
+                        children: [
+                          _buildModeChip(
+                            label: l10n.tr('عرض تبرع', 'Offer Donation'),
+                            selected: _postMode == _PostMode.offerDonation,
+                            onTap: () => setState(
+                                () => _postMode = _PostMode.offerDonation),
+                          ),
+                          const SizedBox(width: 8),
+                          _buildModeChip(
+                            label: l10n.tr('طلب دواء', 'Need Medicine'),
+                            selected: _postMode == _PostMode.medicineNeed,
+                            onTap: () => setState(
+                                () => _postMode = _PostMode.medicineNeed),
+                          ),
+                          const SizedBox(width: 8),
+                          _buildModeChip(
+                            label: l10n.tr('تبرع بالدم', 'Blood Need'),
+                            selected: _postMode == _PostMode.bloodNeed,
+                            onTap: () =>
+                                setState(() => _postMode = _PostMode.bloodNeed),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                    const SizedBox(height: 16),
+
+                    // ── Charity Affiliation Dropdown (Public vs Charity) ─
+                    if (_postMode != _PostMode.financialCase) ...[
+                      DropdownButtonFormField<String?>(
+                        initialValue: _selectedCommunityId,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: l10n.tr(
+                            'التبعية (عام مباشر أم عبر جمعية؟)',
+                            'Affiliation (Direct Public or via Charity?)',
+                          ),
+                          prefixIcon: const Icon(Icons.apartment_outlined),
+                        ),
+                        items: [
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text(
+                              l10n.tr(
+                                'تبرع عام مباشر (بدون جمعية)',
+                                'Direct Public Donation (No Charity)',
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          ...state.communities.map(
+                            (c) => DropdownMenuItem<String?>(
+                              value: c.id,
+                              child: Text(
+                                c.name,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ],
+                        onChanged: (val) =>
+                            setState(() => _selectedCommunityId = val),
+                      ),
+                      const SizedBox(height: 14),
                     ],
-                    if (isCharity) ...[
+
+                    // ── Category Chips when Offering a Donation ─
+                    if (_postMode == _PostMode.offerDonation) ...[
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ChoiceChip(
+                            label: Text(l10n.tr('دواء', 'Medicine')),
+                            selected:
+                                _itemCategory == DonationItemCategory.medicine,
+                            onSelected: (_) => setState(() =>
+                                _itemCategory = DonationItemCategory.medicine),
+                          ),
+                          ChoiceChip(
+                            label: Text(
+                                l10n.tr('مستلزمات طبية', 'Medical Supplies')),
+                            selected: _itemCategory ==
+                                DonationItemCategory.medicalSupplies,
+                            onSelected: (_) => setState(() => _itemCategory =
+                                DonationItemCategory.medicalSupplies),
+                          ),
+                          ChoiceChip(
+                            label: Text(l10n.tr('شيء آخر', 'Other Item')),
+                            selected:
+                                _itemCategory == DonationItemCategory.other,
+                            onSelected: (_) => setState(() =>
+                                _itemCategory = DonationItemCategory.other),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _itemNameController,
+                        decoration: InputDecoration(
+                          labelText: _itemCategory ==
+                                  DonationItemCategory.medicine
+                              ? l10n.tr('اسم الدواء والتركيز',
+                                  'Medicine Name & Strength')
+                              : l10n.tr('اسم الشيء المتبرع به', 'Item Name'),
+                          hintText: _itemCategory ==
+                                  DonationItemCategory.medicine
+                              ? l10n.tr('مثال: سليسليبت 500 أو بلاكونيل 200',
+                                  'e.g., CellCept 500 or Plaquenil 200')
+                              : l10n.tr('مثال: جهاز قياس ضغط أو كرسي متحرك',
+                                  'e.g., Blood pressure monitor'),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ] else ...[
                       TextFormField(
                         controller: _titleController,
                         decoration: InputDecoration(
@@ -316,34 +476,21 @@ class _AddDonationViewState extends State<AddDonationView> {
                             : null,
                       ),
                       const SizedBox(height: 12),
-                    ] else ...[
-                      TextFormField(
-                        controller: _medicineNameController,
-                        decoration: InputDecoration(
-                          labelText: l10n.tr(
-                            'اسم الدواء / الشيء المتبرع به (اختياري)',
-                            'Medicine / Item Name (Optional)',
-                          ),
-                          hintText: l10n.tr(
-                            'مثال: سليسليبت 500 أو بلاكونيل 200',
-                            'e.g., CellCept 500 or Plaquenil 200',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
                     ],
+
+                    // ── Main Description Box ────────────────────
                     TextFormField(
                       controller: _descriptionController,
-                      maxLines: 5,
+                      maxLines: 4,
                       decoration: InputDecoration(
-                        hintText: isCharity
+                        hintText: _postMode == _PostMode.offerDonation
                             ? l10n.tr(
-                                'اكتب تفاصيل الحالة والاحتياج المطلوب...',
-                                'Write case details and needed support...',
+                                'إضافة تفاصيل الشيء المتبرع به وطريقة التسليم...',
+                                'Add details about your donation and pickup...',
                               )
                             : l10n.tr(
-                                'إضافة شيء للتبرع',
-                                'Add something to donate...',
+                                'اكتب تفاصيل الحالة والاحتياج المطلوب...',
+                                'Write case details and needed support...',
                               ),
                         alignLabelWithHint: true,
                       ),
@@ -355,16 +502,18 @@ class _AddDonationViewState extends State<AddDonationView> {
                           : null,
                     ),
                     const SizedBox(height: 14),
-                    if (!isCharity) ...[
+
+                    // ── Structured Business Fields ──────────────
+                    if (_postMode == _PostMode.offerDonation) ...[
                       Row(
                         children: [
                           Expanded(
                             child: TextFormField(
                               controller: _quantityController,
                               decoration: InputDecoration(
-                                labelText:
-                                    l10n.tr('الكمية (اختياري)', 'Qty (Optional)'),
-                                hintText: l10n.tr('مثال: علبتان', 'e.g., 2 boxes'),
+                                labelText: l10n.tr('الكمية', 'Quantity'),
+                                hintText:
+                                    l10n.tr('مثال: علبتان', 'e.g., 2 boxes'),
                               ),
                             ),
                           ),
@@ -374,12 +523,40 @@ class _AddDonationViewState extends State<AddDonationView> {
                               controller: _expiryController,
                               decoration: InputDecoration(
                                 labelText: l10n.tr(
-                                    'الصلاحية (اختياري)', 'Expiry (Optional)'),
-                                hintText: l10n.tr('مثال: 12/2027', 'e.g., 12/2027'),
+                                  'تاريخ الصلاحية',
+                                  'Expiry Date',
+                                ),
+                                hintText:
+                                    l10n.tr('مثال: 12/2027', 'e.g., 12/2027'),
                               ),
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _locationController,
+                        decoration: InputDecoration(
+                          labelText: l10n.tr(
+                            'المحافظة / المنطقة',
+                            'City / Area',
+                          ),
+                          hintText: l10n.tr(
+                            'مثال: القاهرة - مدينة نصر',
+                            'e.g., Cairo - Nasr City',
+                          ),
+                          prefixIcon: const Icon(Icons.location_on_outlined),
+                        ),
+                        validator: (v) {
+                          if (_selectedCommunityId == null &&
+                              (v == null || v.trim().isEmpty)) {
+                            return l10n.tr(
+                              'يرجى إدخال المحافظة / المنطقة للتسليم المباشر',
+                              'Please enter city/area for direct pickup',
+                            );
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -403,8 +580,37 @@ class _AddDonationViewState extends State<AddDonationView> {
                           return null;
                         },
                       ),
-                    ] else if (_charityCategory ==
-                        _CharityPostCategory.financial) ...[
+                      if (_itemCategory == DonationItemCategory.medicine) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.warningBg(context),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: CheckboxListTile(
+                            value: _confirmedMedicineSafety,
+                            onChanged: (val) => setState(
+                                () => _confirmedMedicineSafety = val ?? false),
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            activeColor: AppColors.primary(context),
+                            title: Text(
+                              l10n.tr(
+                                'أقرّ بأن الدواء سليم ومغلق جيداً وغير منتهي الصلاحية ومخزن بشكل مناسب.',
+                                'I confirm the medicine is sealed, unexpired, and properly stored.',
+                              ),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.warningText(context),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ] else if (_postMode == _PostMode.financialCase) ...[
                       TextFormField(
                         controller: _targetAmountController,
                         keyboardType: TextInputType.number,
@@ -429,14 +635,41 @@ class _AddDonationViewState extends State<AddDonationView> {
                       ),
                     ] else ...[
                       TextFormField(
+                        controller: _locationController,
+                        decoration: InputDecoration(
+                          labelText: l10n.tr(
+                            'المحافظة / المنطقة',
+                            'City / Area',
+                          ),
+                          hintText: activeCommunity?.location ??
+                              l10n.tr('مثال: القاهرة - مدينة نصر',
+                                  'e.g., Cairo - Nasr City'),
+                          prefixIcon: const Icon(Icons.location_on_outlined),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
-                          labelText:
-                              l10n.tr('رقم التواصل للحالة', 'Case Contact Phone'),
-                          hintText: community?.primaryPhone ?? '01027778899',
+                          labelText: l10n.tr(
+                            'رقم التواصل للحالة',
+                            'Case Contact Phone',
+                          ),
+                          hintText:
+                              activeCommunity?.primaryPhone ?? '010xxxxxxxx',
                           prefixIcon: const Icon(Icons.phone_outlined),
                         ),
+                        validator: (v) {
+                          if (_selectedCommunityId == null &&
+                              (v == null || v.trim().length < 8)) {
+                            return l10n.tr(
+                              'يرجى إدخال رقم تواصل صحيح',
+                              'Please enter a valid contact number',
+                            );
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 12),
                       Wrap(
@@ -463,6 +696,8 @@ class _AddDonationViewState extends State<AddDonationView> {
                         ],
                       ),
                     ],
+
+                    // ── Media Preview ───────────────────────────
                     if (_selectedImagePath != null) ...[
                       const SizedBox(height: 14),
                       Stack(
@@ -502,7 +737,10 @@ class _AddDonationViewState extends State<AddDonationView> {
                         onDeleted: () => setState(() => _attachmentName = null),
                       ),
                     ],
+
                     const SizedBox(height: 18),
+
+                    // ── Bottom Actions ──────────────────────────
                     Row(
                       children: [
                         IconButton(
@@ -536,9 +774,9 @@ class _AddDonationViewState extends State<AddDonationView> {
                               ),
                             ),
                             child: Text(
-                              isCharity
-                                  ? l10n.tr('نشر الحالة', 'Publish Case')
-                                  : l10n.tr('شارك الآن', 'Share Now'),
+                              _postMode == _PostMode.offerDonation
+                                  ? l10n.tr('شارك الآن', 'Share Now')
+                                  : l10n.tr('نشر الحالة', 'Publish Case'),
                               style: Styles.text13WhiteW600(context),
                             ),
                           ),
@@ -555,7 +793,7 @@ class _AddDonationViewState extends State<AddDonationView> {
     );
   }
 
-  Widget _buildCategoryChip({
+  Widget _buildModeChip({
     required String label,
     required bool selected,
     required VoidCallback onTap,
@@ -581,9 +819,7 @@ class _AddDonationViewState extends State<AddDonationView> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: selected
-                    ? Colors.white
-                    : AppColors.textPrimary(context),
+                color: selected ? Colors.white : AppColors.textPrimary(context),
               ),
             ),
           ),

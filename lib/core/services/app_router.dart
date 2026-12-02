@@ -8,6 +8,11 @@ import 'package:lupus_app/features/auth/presentation/views/patient_member_signup
 import 'package:lupus_app/features/auth/presentation/views/patient_signup_view.dart';
 import 'package:lupus_app/features/auth/presentation/views/pharmacy_signup_view.dart';
 import 'package:lupus_app/features/auth/presentation/views/users_view.dart';
+import 'package:lupus_app/features/awareness/data/models/drug_info_model.dart';
+import 'package:lupus_app/features/awareness/presentation/views/awareness_article_details_view.dart';
+import 'package:lupus_app/features/awareness/presentation/views/awareness_drug_details_view.dart';
+import 'package:lupus_app/features/awareness/presentation/views/awareness_symptom_details_view.dart';
+import 'package:lupus_app/features/awareness/presentation/views/awareness_view.dart';
 import 'package:lupus_app/features/community_support/data/models/community_models.dart';
 import 'package:lupus_app/features/community_support/presentation/views/activities_view.dart';
 import 'package:lupus_app/features/community_support/presentation/views/add_donation_view.dart';
@@ -21,6 +26,8 @@ import 'package:lupus_app/features/community_support/presentation/views/medicine
 import 'package:lupus_app/features/diary/data/models/diary_entry_model.dart';
 import 'package:lupus_app/features/diary/presentation/views/add_diary_entry_view.dart';
 import 'package:lupus_app/features/diary/presentation/views/diary_view.dart';
+import 'package:lupus_app/features/doctors/presentation/views/doctor_details_view.dart';
+import 'package:lupus_app/features/doctors/presentation/views/doctors_view.dart';
 import 'package:lupus_app/features/home/presentation/views/all_services_view.dart';
 import 'package:lupus_app/features/home/presentation/views/bottom_nav_bar_view.dart';
 import 'package:lupus_app/features/medical_test/presentation/views/medical_main_view.dart';
@@ -31,6 +38,13 @@ import 'package:lupus_app/features/medications/data/models/medication_model.dart
 import 'package:lupus_app/features/medications/presentation/views/add_medication_view.dart';
 import 'package:lupus_app/features/medications/presentation/views/medication_details_view.dart';
 import 'package:lupus_app/features/medications/presentation/views/my_medications_view.dart';
+import 'package:lupus_app/features/nutrition/data/models/nutrition_models.dart';
+import 'package:lupus_app/features/nutrition/presentation/views/healthy_dessert_details_view.dart';
+import 'package:lupus_app/features/nutrition/presentation/views/nutrition_view.dart';
+import 'package:lupus_app/features/pharmacies/data/models/pharmacy_medicine_model.dart';
+import 'package:lupus_app/features/pharmacies/presentation/views/pharmacies_view.dart';
+import 'package:lupus_app/features/pharmacies/presentation/views/pharmacy_chat_view.dart';
+import 'package:lupus_app/features/pharmacies/presentation/views/pharmacy_details_view.dart';
 import 'package:lupus_app/features/settings/presentation/views/settings_view.dart';
 import 'package:lupus_app/features/psychological_support/data/models/support_models.dart';
 import 'package:lupus_app/features/psychological_support/presentation/views/add_therapy_session_view.dart';
@@ -47,8 +61,12 @@ import 'package:lupus_app/features/psychological_support/presentation/views/post
 import 'package:lupus_app/features/psychological_support/presentation/views/psychological_support_view.dart';
 import 'package:lupus_app/features/psychological_support/presentation/views/volunteer_view.dart';
 import 'package:lupus_app/features/psychological_support/presentation/views/widgets/new_post_config.dart';
+import 'package:lupus_app/features/religion/presentation/views/adhkar_category_view.dart';
+import 'package:lupus_app/features/religion/presentation/views/floating_tasbih_view.dart';
+import 'package:lupus_app/features/religion/presentation/views/hijri_events_view.dart';
 import 'package:lupus_app/features/religion/presentation/views/listen_and_rest_assured_view.dart';
 import 'package:lupus_app/features/religion/presentation/views/religion_view.dart';
+import 'package:lupus_app/features/religion/presentation/views/scholar_talks_all_view.dart';
 import 'package:lupus_app/features/religion/presentation/views/watch_and_reflect_view.dart';
 import 'package:lupus_app/features/symptom_tracker/data/models/symptom_log_model.dart';
 import 'package:lupus_app/features/symptom_tracker/presentation/views/add_symptom_log_view.dart';
@@ -113,6 +131,58 @@ class AppRouter {
 
       case Routes.allServices:
         return MaterialPageRoute(builder: (_) => const AllServicesView());
+
+      case Routes.pharmacies:
+        return MaterialPageRoute(builder: (_) => const PharmaciesView());
+
+      case Routes.pharmacyDetails:
+        final pharmacyId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => PharmacyDetailsView(pharmacyId: pharmacyId),
+        );
+
+      case Routes.pharmacyChat:
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => PharmacyChatView(
+            pharmacyId: args['pharmacyId'] as String,
+            initialMedicine: args['medicine'] as PharmacyMedicineModel?,
+          ),
+        );
+
+      case Routes.doctors:
+        return MaterialPageRoute(builder: (_) => const DoctorsView());
+
+      case Routes.doctorDetails:
+        final doctorId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => DoctorDetailsView(doctorId: doctorId),
+        );
+
+      case Routes.awareness:
+        final tabIndex =
+            settings.arguments is int ? settings.arguments as int : 0;
+        return MaterialPageRoute(
+          builder: (_) => AwarenessView(initialTabIndex: tabIndex),
+        );
+
+      case Routes.awarenessSymptomDetails:
+        final symptomId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => AwarenessSymptomDetailsView(symptomId: symptomId),
+        );
+
+      case Routes.awarenessArticleDetails:
+        final articleId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => AwarenessArticleDetailsView(articleId: articleId),
+        );
+
+      case Routes.awarenessDrugDetails:
+        final drug = settings.arguments as DrugInfoModel;
+        return MaterialPageRoute(
+          builder: (_) => AwarenessDrugDetailsView(drug: drug),
+        );
 
       case Routes.diary:
         return MaterialPageRoute(builder: (_) => const DiaryView());
@@ -192,8 +262,39 @@ class AppRouter {
 
       case Routes.religion:
         return MaterialPageRoute(builder: (_) => const ReligionView());
+
+      case Routes.adhkarCategory:
+        final categoryId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => AdhkarCategoryView(categoryId: categoryId),
+        );
+
+      case Routes.floatingTasbih:
+        return MaterialPageRoute(builder: (_) => const FloatingTasbihView());
+
+      case Routes.hijriEvents:
+        return MaterialPageRoute(builder: (_) => const HijriEventsView());
+
+      case Routes.scholarTalksAll:
+        return MaterialPageRoute(builder: (_) => const ScholarTalksAllView());
+
+      case Routes.nutrition:
+        return MaterialPageRoute(builder: (_) => const NutritionView());
+
+      case Routes.healthyDessertDetails:
+        final recipe = settings.arguments as HealthyDessertModel;
+        return MaterialPageRoute(
+          builder: (_) => HealthyDessertDetailsView(recipe: recipe),
+        );
       case Routes.communitySupport:
-        return MaterialPageRoute(builder: (_) => const CommunitiesSupportView());
+        final args = settings.arguments as Map<String, dynamic>?;
+        return MaterialPageRoute(
+          builder: (_) => CommunitiesSupportView(
+            initialMainTab: (args?['initialMainTab'] as int?) ?? 0,
+            initialDonationsSubTab:
+                (args?['initialDonationsSubTab'] as int?) ?? 0,
+          ),
+        );
 
       case Routes.communityDetails:
         final communityId = settings.arguments as String;
@@ -206,7 +307,6 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => ActivitiesView(
             communityId: args['communityId'] as String,
-            initialTabIndex: (args['initialTabIndex'] as int?) ?? 0,
           ),
         );
 
@@ -229,29 +329,28 @@ class AppRouter {
         );
 
       case Routes.contributeDetails:
-        final args = settings.arguments as Map<String, dynamic>;
+        final contribute = settings.arguments as ContributionItem;
         return MaterialPageRoute(
           builder: (_) => ContributeDetailsView(
-            communityId: args['communityId'] as String,
-            contribute: args['contribution'] as ContributionItem,
+            contribute: contribute,
           ),
         );
 
       case Routes.medicineDetails:
-        final args = settings.arguments as Map<String, dynamic>;
+        final medicine = settings.arguments as MedicalNeedCase;
         return MaterialPageRoute(
           builder: (_) => MedicineDetailsView(
-            communityId: args['communityId'] as String,
-            medicine: args['medicine'] as MedicalNeedCase,
+            medicine: medicine,
           ),
         );
 
       case Routes.addDonation:
-        final args = settings.arguments as Map<String, dynamic>;
+        final args = settings.arguments as Map<String, dynamic>?;
         return MaterialPageRoute(
           builder: (_) => AddDonationView(
-            communityId: args['communityId'] as String,
-            initialTabIndex: (args['initialTabIndex'] as int?) ?? 1,
+            communityId: args?['communityId'] as String?,
+            isCharityContext: (args?['isCharityContext'] as bool?) ?? false,
+            initialSubTab: (args?['initialSubTab'] as int?) ?? 0,
           ),
         );
 
@@ -259,7 +358,12 @@ class AppRouter {
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
           builder: (_) => CharityChatView(
-            communityId: args['communityId'] as String,
+            threadId: (args['threadId'] ?? args['communityId']) as String,
+            peerName: (args['peerName'] as String?) ?? 'جمعية دعم أمراض المناعة الذاتية',
+            peerAvatar:
+                (args['peerAvatar'] as String?) ?? 'assets/images/chat6.png',
+            peerSubtitle: args['peerSubtitle'] as String?,
+            isCharityChat: (args['isCharityChat'] as bool?) ?? true,
             initialMessage: args['initialMessage'] as String?,
           ),
         );

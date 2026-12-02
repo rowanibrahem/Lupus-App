@@ -1225,6 +1225,615 @@ class AppLocalizations {
   String timesCountLabel(int count) =>
       isArabic ? '$count مرات' : '$count times';
   String severityOutOfFive(String val) => '$val / 5';
+
+  // ── Pharmacies Feature ──────────────────────────────────────────────────────
+  String get servicePharmacies => tr('الصيدليات', 'Pharmacies');
+  String get servicePharmaciesSub => tr(
+        'أقرب الصيدليات وتوافر أدويتك وشات مع الصيدلي',
+        'Nearby pharmacies, medicine stock & pharmacist chat',
+      );
+  String get pharmaciesTitle => tr('الصيدليات القريبة', 'Nearby Pharmacies');
+  String get pharmaciesSearchHint => tr(
+        'ابحثي باسم الصيدلية أو اسم الدواء (مثل بلاكونيل)...',
+        'Search pharmacy or medicine (e.g. Plaquenil)...',
+      );
+  String get currentLocationLabel => tr('موقعك الحالي', 'Your Location');
+  String get changeAreaLabel => tr('تغيير المنطقة', 'Change Area');
+  String get chooseAreaTitle => tr('اختاري منطقتك', 'Choose Your Area');
+  String get areaAll => tr('كل المناطق', 'All Areas');
+  String get filterOpenNow => tr('مفتوح الآن', 'Open Now');
+  String get filter24Hours => tr('24 ساعة', '24/7');
+  String get filterDelivery => tr('توصيل للمنزل', 'Delivery');
+  String get filterLupusMeds => tr('أدوية الذئبة متوفرة', 'Lupus Meds');
+  String get sortNearest => tr('الأقرب', 'Nearest');
+  String get sortTopRated => tr('الأعلى تقييمًا', 'Top Rated');
+  String distanceKm(double km) =>
+      isArabic ? '${km.toStringAsFixed(1)} كم' : '${km.toStringAsFixed(1)} km';
+  String get openNowBadge => tr('مفتوح الآن', 'Open Now');
+  String get closedBadge => tr('مغلق', 'Closed');
+  String get open24HoursBadge => tr('24 ساعة', '24/7');
+  String get deliveryAvailableBadge => tr('توصيل متاح', 'Delivery');
+  String get lupusPartnerBadge => tr('شريك مرضى الذئبة', 'Lupus Partner');
+  String medsAvailableCount(int count) => isArabic
+      ? '$count دواء متوفر'
+      : '$count meds in stock';
+  String get browseMedsBtn => tr('تصفح الأدوية', 'Browse Meds');
+  String get chatPharmacistBtn => tr('اسأل الصيدلي', 'Ask Pharmacist');
+  String get noPharmaciesFound => tr(
+        'لا توجد صيدليات مطابقة لبحثك حاليًا',
+        'No pharmacies match your search right now',
+      );
+  String get resetFiltersBtn => tr('إعادة ضبط الفلاتر', 'Reset Filters');
+
+  // Pharmacy Details & Medicines
+  String get pharmacyDetailsTitle => tr('تفاصيل الصيدلية', 'Pharmacy Details');
+  String get workingHoursLabel => tr('ساعات العمل', 'Working Hours');
+  String get deliveryTimeLabel => tr('مدة التوصيل', 'Delivery Time');
+  String get deliveryFeeLabel => tr('رسوم التوصيل', 'Delivery Fee');
+  String get freeDeliveryLabel => tr('مجاني', 'Free');
+  String priceEgp(double price) => isArabic
+      ? '${price.toStringAsFixed(0)} ج.م'
+      : '${price.toStringAsFixed(0)} EGP';
+  String get copyPhoneBtn => tr('نسخ الرقم', 'Copy Phone');
+  String get phoneCopiedSnack =>
+      tr('تم نسخ رقم الصيدلية', 'Pharmacy phone copied');
+  String get availableMedicinesTitle =>
+      tr('الأدوية المتوفرة بالصيدلية', 'Available Medicines');
+  String get searchInPharmacyHint =>
+      tr('ابحثي عن دواء داخل الصيدلية...', 'Search medicine in this pharmacy...');
+  String get medCatAll => tr('الكل', 'All');
+  String get medCatLupus => tr('أدوية الذئبة', 'Lupus Meds');
+  String get medCatImmuno => tr('مثبطات المناعة', 'Immunosuppressants');
+  String get medCatSupplements => tr('فيتامينات ووقاية', 'Vitamins & Care');
+  String get medCatPain => tr('مسكنات والتهابات', 'Pain & Relief');
+  String get inStockBadge => tr('متوفر', 'In Stock');
+  String get lowStockBadge => tr('كمية محدودة', 'Low Stock');
+  String get outOfStockBadge => tr('غير متوفر', 'Out of Stock');
+  String get prescriptionRequiredBadge => tr('يحتاج روشتة', 'Rx Required');
+  String alternativeLabel(String alt) =>
+      isArabic ? 'البديل المتوفر: $alt' : 'Available alternative: $alt';
+  String get askAboutMedBtn => tr('اسأل عن الدواء', 'Ask About Med');
+  String get reserveMedBtn => tr('حجز الدواء', 'Reserve');
+  String get notifyMeBtn => tr('اسأل عن البديل', 'Ask Alternative');
+  String get noMedsInPharmacy => tr(
+        'لا توجد أدوية مطابقة لبحثك في هذه الصيدلية',
+        'No medicines match your search in this pharmacy',
+      );
+
+  // Reservation Flow
+  String get reserveMedicineTitle => tr('حجز / طلب الدواء', 'Reserve Medicine');
+  String get receiveMethodLabel => tr('طريقة الاستلام', 'Fulfillment Method');
+  String get pickupFromPharmacy => tr('استلام من الصيدلية', 'Pharmacy Pickup');
+  String get homeDeliveryOption => tr('توصيل للمنزل', 'Home Delivery');
+  String get quantityLabel => tr('الكمية (عبوة)', 'Quantity (Pack)');
+  String get deliveryAddressLabel => tr('عنوان التوصيل', 'Delivery Address');
+  String get deliveryAddressHint => tr(
+        'أدخلي العنوان بالتفصيل...',
+        'Enter your full delivery address...',
+      );
+  String get notesForPharmacistLabel =>
+      tr('ملاحظات للصيدلي (اختياري)', 'Notes for Pharmacist (Optional)');
+  String get notesForPharmacistHint => tr(
+        'مثال: أحتاج البديل بنفس المادة الفعالة إن لم يتوفر...',
+        'e.g. Same active ingredient alternative is fine...',
+      );
+  String get totalPriceLabel => tr('الإجمالي التقديري', 'Estimated Total');
+  String get confirmReservationBtn => tr('تأكيد الحجز', 'Confirm Reservation');
+  String get reservationConfirmedSnack => tr(
+        'تم تأكيد حجز الدواء بنجاح! يمكنك متابعته من طلباتي 💜',
+        'Reservation confirmed! Track it in My Reservations 💜',
+      );
+  String get myReservationsTitle => tr('حجوزاتي وطلباتي', 'My Reservations');
+  String get noReservationsYet => tr(
+        'لا توجد حجوزات أدوية حتى الآن',
+        'No medicine reservations yet',
+      );
+  String get reservationStatusConfirmed => tr('تم التأكيد', 'Confirmed');
+  String get reservationStatusReady => tr('جاهز للاستلام', 'Ready');
+  String get cancelReservationBtn => tr('إلغاء الحجز', 'Cancel');
+  String get reservationCancelledSnack =>
+      tr('تم إلغاء الحجز', 'Reservation cancelled');
+
+  // Pharmacy Chat
+  String get pharmacistOnlineStatus =>
+      tr('الصيدلي متاح الآن للرد', 'Pharmacist online now');
+  String get pharmacistOfflineStatus =>
+      tr('سيتم الرد فور فتح الصيدلية', 'Replies when pharmacy opens');
+  String get typeMessageToPharmacistHint => tr(
+        'اكتبي سؤالك للصيدلي عن الدواء...',
+        'Ask the pharmacist about a medicine...',
+      );
+  String get sendFromMyMedsBtn => tr('من أدويتي', 'From My Meds');
+  String get quickAskStock =>
+      tr('هل الدواء متوفر حاليًا؟', 'Is this medicine in stock?');
+  String get quickAskPrice =>
+      tr('ما السعر وهل يوجد بديل؟', 'Price & alternatives?');
+  String get quickAskDelivery =>
+      tr('هل يوجد توصيل للمنزل؟', 'Do you offer delivery?');
+  String get quickAskInteraction => tr(
+        'هل يتعارض مع أدوية الذئبة؟',
+        'Any lupus drug interactions?',
+      );
+  String get chooseFromMyMedsTitle =>
+      tr('اختاري دواء من أدويتك للسؤال عنه', 'Pick from your medications');
+  String get noMyMedsAddedYet => tr(
+        'لم تضيفي أدوية في «أدويتي» بعد',
+        'No medications added in My Medications yet',
+      );
+  String askAboutMedPrefill(String medName) => isArabic
+      ? 'السلام عليكم، هل دواء "$medName" متوفر لديكم حاليًا؟ وما سعره؟'
+      : 'Hello, is "$medName" currently in stock? And what is its price?';
+  String get pharmacistTypingLabel =>
+      tr('الصيدلي يكتب الآن...', 'Pharmacist is typing...');
+
+  // ── Doctors & Reviews Feature ───────────────────────────────────────────────
+  String get serviceDoctors => tr('الدكاترة', 'Doctors');
+  String get serviceDoctorsSub => tr(
+        'أطباء الذئبة حسب مدينتك مع تقييمات وآراء المرضى',
+        'Lupus specialists by city with patient ratings & reviews',
+      );
+  String get doctorsTitle => tr('أطباء الذئبة', 'Lupus Doctors');
+  String get doctorsSearchHint => tr(
+        'ابحثي باسم الدكتور أو التخصص أو العيادة...',
+        'Search doctor name, specialty, or clinic...',
+      );
+  String get yourCityLabel => tr('المدينة / المحافظة', 'City / Governorate');
+  String get changeCityLabel => tr('تغيير المدينة', 'Change City');
+  String get chooseCityTitle => tr('اختاري مدينتك', 'Choose Your City');
+  String get allCitiesLabel => tr('كل المدن', 'All Cities');
+  String get specAll => tr('الكل', 'All');
+  String get specRheumatology => tr('روماتيزم ومناعة', 'Rheumatology');
+  String get specInternal => tr('باطنة ومناعة', 'Internal Med');
+  String get specNephrology => tr('كلى', 'Nephrology');
+  String get specDermatology => tr('جلدية', 'Dermatology');
+  String get filterOnlineOnly => tr('أونلاين متاح', 'Online Available');
+  String get sortLowestFee => tr('الأقل سعرًا', 'Lowest Fee');
+  String get sortMostExperienced => tr('الأكثر خبرة', 'Most Experienced');
+  String yearsExpLabel(int years) =>
+      isArabic ? '$years سنة خبرة' : '$years yrs exp';
+  String reviewsCountLabel(int count) =>
+      isArabic ? '$count تقييم' : '$count reviews';
+  String get consultationFeeLabel => tr('سعر الكشف', 'Consultation Fee');
+  String get waitingTimeLabel => tr('مدة الانتظار', 'Waiting Time');
+  String get onlineAvailableBadge => tr('كشف أونلاين', 'Online');
+  String get clinicVisitBadge => tr('كشف بالعيادة', 'Clinic');
+  String get verifiedLupusDocBadge => tr('متخصص ذئبة', 'Lupus Specialist');
+  String get viewProfileAndReviewsBtn =>
+      tr('التفاصيل والتقييمات', 'Profile & Reviews');
+  String get rateDoctorBtn => tr('قيّم الدكتور', 'Rate Doctor');
+  String get noDoctorsFound => tr(
+        'لا يوجد أطباء مطابقون لبحثك حاليًا',
+        'No doctors match your search right now',
+      );
+
+  // Doctor Details & Reviews
+  String get doctorProfileTitle => tr('ملف الطبيب', 'Doctor Profile');
+  String get aboutDoctorTitle => tr('عن الطبيب', 'About Doctor');
+  String get clinicInfoTitle => tr('بيانات العيادة والمواعيد', 'Clinic & Hours');
+  String get patientReviewsTitle =>
+      tr('تقييمات وآراء المرضى', 'Patient Ratings & Reviews');
+  String get writeReviewBtn => tr('أضف تقييمك', 'Write a Review');
+  String get noReviewsYet => tr(
+        'لا توجد تقييمات بعد — كوني أول من يشارك تجربته!',
+        'No reviews yet — be the first to share your experience!',
+      );
+  String get helpfulBtn => tr('مفيد', 'Helpful');
+  String get rateYourExperienceTitle =>
+      tr('قيّمي تجربتك مع الدكتور', 'Rate Your Experience');
+  String get selectRatingPrompt =>
+      tr('اختاري التقييم بالنجوم', 'Tap a star to rate');
+  String ratingWord(int stars) {
+    switch (stars) {
+      case 5:
+        return tr('ممتاز جدًا', 'Excellent');
+      case 4:
+        return tr('جيد جدًا', 'Very Good');
+      case 3:
+        return tr('جيد', 'Good');
+      case 2:
+        return tr('مقبول', 'Fair');
+      default:
+        return tr('يحتاج تحسين', 'Needs Improvement');
+    }
+  }
+
+  String get quickTagsTitle =>
+      tr('ما أكثر ما أعجبك؟ (اختياري)', 'What stood out? (Optional)');
+  String get tagGoodListener => tr('مستمع جيد', 'Good Listener');
+  String get tagAccurateDiagnosis => tr('تشخيص دقيق', 'Accurate Diagnosis');
+  String get tagLupusExpert => tr('متابع للذئبة', 'Lupus Expert');
+  String get tagFairWait => tr('انتظار مناسب', 'Short Wait');
+  String get tagHelpfulStaff => tr('تنظيم ممتاز', 'Well Organized');
+
+  String get reviewerNameLabel =>
+      tr('اسمك (اختياري)', 'Your Name (Optional)');
+  String get reviewerNameHint =>
+      tr('مثال: مريم، أو اتركيه فارغًا كمريضة ذئبة', 'e.g. Maryam, or leave blank');
+  String get anonymousLupusPatient => tr('مريضة ذئبة', 'Lupus Patient');
+  String get reviewCommentLabel =>
+      tr('تجربتك وملاحظاتك عن الدكتور', 'Your Feedback & Experience');
+  String get reviewCommentHint => tr(
+        'شاركي رأيك لمساعدة مريضات الذئبة الأخريات في اختيار الطبيب المناسب...',
+        'Share your experience to help other lupus patients choose the right doctor...',
+      );
+  String get submitReviewBtn => tr('نشر التقييم', 'Submit Review');
+  String get reviewAddedSnack => tr(
+        'شكرًا لمشاركتك! تم نشر تقييمك بنجاح 💜',
+        'Thank you! Your review has been published 💜',
+      );
+  String get pleaseWriteReviewError => tr(
+        'من فضلك اكتبي تعليقًا مختصرًا عن تجربتك',
+        'Please write a short note about your experience',
+      );
+
+  // Doctor Booking
+  String get bookWithDoctorTitle => tr('حجز موعد مع الطبيب', 'Book Appointment');
+  String get consultationTypeLabel => tr('نوع الكشف', 'Consultation Type');
+  String get chooseDayLabel => tr('اختاري اليوم', 'Select Day');
+  String get chooseSlotLabel => tr('اختاري الموعد المناسب', 'Select Time Slot');
+  String get bookingNotesLabel =>
+      tr('ملاحظات أو أعراض للطبيب (اختياري)', 'Notes or Symptoms (Optional)');
+  String get bookingNotesHint => tr(
+        'مثال: متابعة دورية أو استشارة بخصوص جرعة الدواء...',
+        'e.g. Routine follow-up or medication review...',
+      );
+  String get doctorBookingConfirmedSnack => tr(
+        'تم تأكيد موعدك مع الطبيب بنجاح! يمكنك متابعته من مواعيدي 💜',
+        'Appointment booked! Track it in My Appointments 💜',
+      );
+  String get myAppointmentsTitle => tr('مواعيدي مع الأطباء', 'My Appointments');
+  String get noAppointmentsYet => tr(
+        'لا توجد مواعيد محجوزة حتى الآن',
+        'No doctor appointments booked yet',
+      );
+  String get cancelAppointmentBtn => tr('إلغاء الموعد', 'Cancel');
+  String get appointmentCancelledSnack =>
+      tr('تم إلغاء الموعد', 'Appointment cancelled');
+
+  // ── Awareness (وعي) Feature ─────────────────────────────────────────────────
+  String get awarenessTitle => tr('وعي عن الذئبة', 'Lupus Awareness');
+  String get awarenessHeroTitle =>
+      tr('افهمي الذئبة بخطوات بسيطة 💜', 'Understand Lupus Simply 💜');
+  String get awarenessHeroSub => tr(
+        'معلومات طبية موثوقة ومبسّطة لمساعدتك ولإرسالها لأهلك وأصحابك',
+        'Trusted, simplified medical info for you and to share with loved ones',
+      );
+  String get medicalDisclaimerText => tr(
+        'تنويه طبي: هذا المحتوى للتوعية العامة فقط ولا يغني عن استشارة طبيبك المعالج.',
+        'Medical Disclaimer: This content is for general awareness only and does not replace medical advice from your doctor.',
+      );
+
+  // Awareness Tabs
+  String get tabAboutLupus => tr('عن الذئبة', 'About Lupus');
+  String get tabDiagnosisLiving => tr('التشخيص والتعايش', 'Diagnosis & Living');
+  String get tabArticles => tr('المقالات', 'Articles');
+  String get tabMythsFacts => tr('خرافات وحقائق', 'Myths & Facts');
+  String get tabShareMessages => tr('رسائل لأهلي', 'Share Messages');
+
+  // Tab 1: About Lupus
+  String get whatIsLupusTitle => tr('ما هي الذئبة الحمراء؟', 'What is Lupus?');
+  String get whatIsLupusSummary => tr(
+        'الذئبة الحمراء مرض مناعي ذاتي مزمن يحدث عندما يهاجم الجهاز المناعي أنسجة الجسم السليمة عن طريق الخطأ بدلًا من حمايتها. ليس مرضًا معديًا، ومع المتابعة الطبية والالتزام بالعلاج يمكن التعايش معه بحياة طبيعية ومستقرة.',
+        'Lupus is a chronic autoimmune condition where the immune system mistakenly attacks healthy tissues instead of protecting them. It is not contagious, and with medical follow-up and consistent treatment, patients can live full, stable lives.',
+      );
+  String get sendToFriendBtn => tr('إرسال لصديق', 'Send to Friend');
+  String get copyMessageBtn => tr('نسخ النص', 'Copy');
+  String get copiedToShareSnack => tr(
+        'تم نسخ الرسالة! يمكنك لصقها وإرسالها الآن 💜',
+        'Message copied! You can paste and share it now 💜',
+      );
+  String get lupusTypesTitle => tr('أنواع الذئبة الحمراء', 'Types of Lupus');
+  String get commonSymptomsTitle =>
+      tr('الأعراض الشائعة (اضغطي للتفاصيل)', 'Common Symptoms (Tap for Details)');
+  String get causesAndTriggersTitle =>
+      tr('الأسباب والعوامل المحفزة للنوبات', 'Causes & Flare Triggers');
+
+  // Symptom Details
+  String get awarenessSymptomDetailsTitle =>
+      tr('تفاصيل العرض', 'Symptom Details');
+  String get symptomCausesTitle =>
+      tr('الأسباب والعوامل المرتبطة', 'Causes & Related Factors');
+  String get symptomPrecautionsTitle =>
+      tr('الاحتياطات وطرق التعامل اليومي', 'Precautions & Daily Care');
+  String get whenToSeeDoctorTitle =>
+      tr('متى يجب التواصل مع الطبيب؟', 'When to Contact Your Doctor?');
+
+  // Tab 2: Diagnosis & Living
+  String get diagnosisMethodsTitle =>
+      tr('طرق التشخيص ودليل التحاليل', 'Diagnosis & Lab Tests Guide');
+  String get commonMedsGuideTitle =>
+      tr('دليل الأدوية الشائعة للذئبة', 'Common Lupus Medications Guide');
+  String get lifestyleTitle =>
+      tr('نمط الحياة: المسموح والممنوع', "Lifestyle: Do's & Don'ts");
+  String get allowedLifestyleTab => tr('مسموح ومفيد ✅', 'Recommended ✅');
+  String get avoidLifestyleTab => tr('يُفضّل تجنبه ❌', 'Avoid ❌');
+  String get sunAndFlaresTitle =>
+      tr('الحماية من الشمس وفهم النوبات', 'Sun Protection & Managing Flares');
+  String get pregnancyFamilyTitle =>
+      tr('الحمل والتعايش الأسري', 'Pregnancy & Family Life');
+  String get pregnancyFamilyBody => tr(
+        'يمكن لمعظم مريضات الذئبة الحمل والإنجاب بأمان عند التخطيط المسبق مع طبيب الروماتيزم، بحيث يكون المرض في حالة خمول لمدة 6 أشهر على الأقل قبل الحمل مع تعديل الأدوية للبدائل الآمنة أثناء الحمل.',
+        'Most women with lupus can have safe pregnancies when planned ahead with their rheumatologist—ideally after lupus has been quiet (in remission) for at least 6 months and medications are adjusted to pregnancy-safe options.',
+      );
+
+  // Tab 3: Articles
+  String get searchArticlesHint =>
+      tr('ابحثي في مقالات التوعية...', 'Search awareness articles...');
+  String get savedOnlyLabel => tr('المحفوظة', 'Saved');
+  String get allArticlesLabel => tr('الكل', 'All');
+  String get noArticlesFound => tr(
+        'لا توجد مقالات مطابقة لبحثك حاليًا',
+        'No matching articles found',
+      );
+  String readTimeMin(int mins) => isArabic ? '$mins دقائق قراءة' : '$mins min read';
+  String sourceLabel(String src) => isArabic ? 'المصدر: $src' : 'Source: $src';
+  String get keyTakeawaysTitle => tr('أهم النقاط السريعة', 'Key Takeaways');
+  String get articleSavedSnack => tr('تم حفظ المقال في المفضلة 💜', 'Article bookmarked 💜');
+  String get articleRemovedSnack =>
+      tr('تمت إزالة المقال من المفضلة', 'Removed from bookmarks');
+
+  // Tab 4: Myths vs Facts
+  String get mythsSectionIntro => tr(
+        'اضغطي على أي بطاقة لمعرفة الحقيقة الطبية الموثقة وتصحيح المفاهيم الشائعة',
+        'Tap any card to reveal the verified medical fact behind common myths',
+      );
+  String get mythBadge => tr('خرافة شائعة', 'Common Myth');
+  String get factBadge => tr('الحقيقة الطبية', 'Medical Fact');
+  String get revealFactBtn => tr('اكشفي الحقيقة', 'Reveal Fact');
+  String get hideFactBtn => tr('إخفاء الحقيقة', 'Hide Fact');
+
+  // Tab 5: Shareable Messages
+  String get shareMessagesIntro => tr(
+        'رسائل دافئة جاهزة تقدري تنسخيها أو تبعتيها لأهلك وأصحابك عشان يفهموا إحساسك ويدعموكي 💜',
+        'Warm, ready-to-share notes you can copy or send to family & friends so they understand and support you 💜',
+      );
+  String get sendInAppFriendsBtn => tr('إرسال لأصدقائي بالتطبيق', 'Send to Friends');
+  String get shareOptionsTitle => tr('مشاركة الرسالة', 'Share Message');
+  String get shareViaWhatsApp => tr('إرسال عبر واتساب', 'Send via WhatsApp');
+  String get shareViaApps => tr('مشاركة عبر التطبيقات', 'Share via Other Apps');
+  String get shareWhatsAppError => tr(
+        'تعذر فتح واتساب، تم نسخ الرسالة لتتمكني من لصقها',
+        'Could not open WhatsApp — message copied instead',
+      );
+  String get addPositiveMessageBtn =>
+      tr('أضيفي رسالة إيجابية', 'Add Positive Note');
+  String get addPositiveMessageTitle =>
+      tr('شاركي رسالة إيجابية جميلة 💜', 'Share a Positive Note 💜');
+  String get positiveMessageTagLabel =>
+      tr('عنوان / فئة الرسالة', 'Message Tag / Title');
+  String get positiveMessageTagHint =>
+      tr('مثال: رسالة أمل، لأهلي، لصاحبتي...', 'e.g. Hope, For Family, For a Friend...');
+  String get positiveMessageBodyLabel =>
+      tr('نص الرسالة الإيجابية', 'Your Positive Message');
+  String get positiveMessageBodyHint => tr(
+        'اكتبي كلمات دافئة تشجعك أو تحبي تشاركيها مع غيرك...',
+        'Write warm words to uplift yourself or share with others...',
+      );
+  String get positiveMessageColorLabel => tr('اختاري لون البطاقة', 'Card Theme Color');
+  String get publishPositiveMessageBtn => tr('نشر الرسالة', 'Publish Note');
+  String get positiveMessageAddedSnack => tr(
+        'تمت إضافة رسالتك الإيجابية بنجاح 💜',
+        'Your positive note has been published 💜',
+      );
+  String get pleaseWriteMessageError => tr(
+        'من فضلك اكتبي نص الرسالة أولًا',
+        'Please write your message first',
+      );
+  String get livingOverviewCardsTitle =>
+      tr('إرشادات التعايش اليومي', 'Daily Living Guidelines');
+
+  // Awareness: Medications & OpenFDA Search
+  String get tabDrugsGuide => tr('الأدوية والاحتياطات', 'Meds & Safety');
+  String get drugsSearchHint => tr(
+        'ابحثي باسم الدواء (مثل: بلاكونيل، Plaquenil، Aspirin)...',
+        'Search any drug (e.g. Plaquenil, Prednisone, Aspirin)...',
+      );
+  String get searchOnlineFdaBtn =>
+      tr('بحث مباشر في قاعدة FDA المجانية', 'Search Free OpenFDA Database');
+  String get searchingFdaLabel =>
+      tr('جاري البحث في قاعدة بيانات FDA...', 'Searching OpenFDA database...');
+  String get fdaResultsTitle =>
+      tr('نتائج البحث المباشر (U.S. FDA)', 'Live Search Results (U.S. FDA)');
+  String get curatedLupusDrugsTitle =>
+      tr('دليل أدوية الذئبة والاحتياطات', 'Lupus Medications & Precautions Guide');
+  String get fdaNoResultsHint => tr(
+        'لم يتم العثور على نتائج في OpenFDA — جرّبي كتابة الاسم العلمي بالإنجليزية (مثل: Ibuprofen أو Omeprazole).',
+        'No OpenFDA results found — try the English generic name (e.g. Ibuprofen or Omeprazole).',
+      );
+  String get fdaNetworkErrorHint => tr(
+        'تعذر الاتصال بـ OpenFDA حاليًا، تأكدي من الإنترنت أو تصفحي دليل أدوية الذئبة المحلي.',
+        'Could not reach OpenFDA right now. Check your internet or browse the local lupus drug guide.',
+      );
+  String get drugDetailsTitle => tr('معلومات الدواء والاحتياطات', 'Drug Info & Safety');
+  String get drugRoleTitle => tr('دور الدواء والاستخدام', 'Indications & Role');
+  String get drugPrecautionsTitle =>
+      tr('الاحتياطات والتحذيرات المهمة', 'Important Precautions & Warnings');
+  String get drugSideEffectsTitle =>
+      tr('الأعراض الجانبية المحتملة', 'Possible Side Effects');
+  String get drugHowToTakeTitle => tr('طريقة الاستخدام ونصائح', 'How to Take & Tips');
+  String get drugPregnancyTitle =>
+      tr('الحمل والرضاعة', 'Pregnancy & Breastfeeding');
+  String get drugSafetyCore => tr('دواء أساسي للذئبة', 'Core Lupus Med');
+  String get drugSafetySupervised => tr('بإشراف طبي دقيق', 'Doctor Supervised');
+  String get drugSafetyCaution => tr('يُستخدم بحذر', 'Use with Caution');
+  String get drugSafetySupportive => tr('داعم ومكمل', 'Supportive Care');
+  String get drugSourceFdaBadge => tr('U.S. FDA مباشر', 'Live U.S. FDA');
+
+  // ── Religion (ديننا تقوى) Feature ───────────────────────────────────────────
+  String get religionTitle => tr('ديننا تقوى', 'Faith & Peace');
+  String get religionSearchHint =>
+      tr('ابحثي في أبواب ونصوص الأذكار...', 'Search adhkar categories & texts...');
+  String get adhkarSectionTitle => tr('أبواب الذكر والأدعية', 'Adhkar & Duas');
+  String get quranCalmVerse => tr(
+        '﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾',
+        '"Verily, in the remembrance of Allah do hearts find rest."',
+      );
+  String adhkarCountLabel(int count) =>
+      isArabic ? 'ابدأ • $count ذكرًا' : 'Start • $count adhkar';
+  String get morningAdhkarTime => tr('وقت الصباح', 'Morning Time');
+  String get eveningAdhkarTime => tr('وقت المساء', 'Evening Time');
+  String get morningAdhkarTitle => tr('أذكار الصباح', 'Morning Adhkar');
+  String get eveningAdhkarTitle => tr('أذكار المساء', 'Evening Adhkar');
+
+  // Quick Tools
+  String get floatingTasbihTitle => tr('المسبحة العائمة', 'Floating Tasbih');
+  String get popupAdhkarTitle => tr('أذكار على الشاشة', 'Popup Adhkar');
+  String get hijriEventsTitle => tr('حدث في مثل هذا اليوم', 'On This Day (Hijri)');
+  String get quranSoonTitle => tr('المصحف الشريف', 'Holy Quran');
+
+  // Scholars & YouTube
+  String get scholarsSectionTitle =>
+      tr('دروس وبودكاست عن الصبر والابتلاء', 'Talks & Podcasts on Patience');
+  String get addYoutubeLinkBtn => tr('إضافة رابط', 'Add Link');
+  String get addYoutubeLinkTitle =>
+      tr('أضيفي فيديو أو بودكاست يوتيوب', 'Add YouTube Video or Podcast');
+  String get scholarNameLabel => tr('اسم الشيخ أو البودكاست', 'Scholar / Podcast');
+  String get videoTitleLabel => tr('عنوان المقطع', 'Video Title');
+  String get youtubeUrlLabel => tr('رابط يوتيوب', 'YouTube URL');
+  String get watchOnYoutubeBtn => tr('مشاهدة على يوتيوب', 'Watch on YouTube');
+  String get videoBadge => tr('فيديو', 'Video');
+  String get podcastBadge => tr('بودكاست صوتي', 'Podcast');
+
+  // Adhkar Reader + TTS
+  String get listenDhikrBtn => tr('استماع', 'Listen');
+  String get stopListenBtn => tr('إيقاف', 'Stop');
+  String get dhikrDoneBadge => tr('تم بحمد الله ✓', 'Completed ✓');
+  String get resetCategoryCounter => tr('إعادة العدّ', 'Reset');
+  String repeatTimesLabel(int count) =>
+      isArabic ? '$count مرات' : '$count times';
+
+  // Floating Tasbih Screen
+  String get chooseTasbihLabel => tr('اختاري التسبيحة', 'Choose Dhikr');
+  String get tasbihSyncedNote => tr(
+        'التسبيحات محفوظة ومتزامنة تلقائيًا مع المسبحة العائمة',
+        'Counts are saved & synced with the floating tasbih',
+      );
+  String get enableFloatingTasbih =>
+      tr('تفعيل المسبحة العائمة على الشاشة', 'Enable Floating Tasbih Overlay');
+  String get tasbihColorLabel => tr('اللون', 'Color');
+  String get tasbihSizeLabel => tr('الحجم', 'Size');
+  String get tasbihOpacityLabel => tr('الشفافية', 'Opacity');
+  String totalTasbihLabel(int count) =>
+      isArabic ? 'إجمالي تسبيحاتك: $count' : 'Total Tasbih: $count';
+
+  // Popup Adhkar Settings Sheet
+  String get popupAdhkarSubtitle => tr(
+        'ظهور ذكر تلقائي كنافذة متحركة لطيفة أثناء تصفح التطبيق',
+        'Show a gentle floating dhikr banner periodically in the app',
+      );
+  String get enablePopupAdhkar => tr('تفعيل الأذكار المنبثقة', 'Enable Popup Adhkar');
+  String get serviceRunningLabel => tr('الخدمة قيد التشغيل', 'Active');
+  String get servicePausedLabel => tr('الخدمة متوقفة', 'Paused');
+  String get popupAppearanceTitle => tr('مظهر النافذة المنبثقة', 'Banner Appearance');
+  String get livePreviewLabel => tr('معاينة حية لشكل النافذة', 'Live Preview');
+  String get popupColorLabel => tr('لون النافذة', 'Banner Color');
+  String get popupIntervalLabel => tr('معدل تكرار الظهور', 'Display Frequency');
+  String get every30Sec => tr('كل 30 ثانية (للتجربة)', 'Every 30 seconds');
+  String get every2Min => tr('كل دقيقتين (موصى به)', 'Every 2 minutes (Recommended)');
+  String get every5Min => tr('كل 5 دقائق', 'Every 5 minutes');
+  String get every15Min => tr('كل 15 دقيقة', 'Every 15 minutes');
+  String get testPopupNowBtn => tr('عرض ذكر الآن', 'Show Now');
+
+  // Hijri Events
+  String get hijriBannerSub => tr(
+        'أبرز المحطات والأحداث في التاريخ الإسلامي',
+        'Notable milestones & events in Islamic history',
+      );
+  String get todayHijriEventsTitle => tr('أحداث اليوم الهجري', "Today's Hijri Events");
+  String get thisMonthEventsTitle => tr('أحداث الشهور الهجرية', 'Events by Hijri Month');
+  String get dailyReligiousBenefitTitle =>
+      tr('فائدة دينية لليوم ✨', 'Daily Faith Reflection ✨');
+  String get hijriNoteFooter => tr(
+        'تاريخ مشهور في كتب السيرة والتاريخ الإسلامي',
+        'Well-known milestone in Islamic history',
+      );
+
+  // ── AI Nutrition (النظام الغذائي الذكي) Feature ────────────────────────────
+  String get nutritionTitle => tr('النظام الغذائي الذكي', 'Smart Nutrition');
+  String get nutritionHeroTitle =>
+      tr('غذاء صحي بدون حرمان 🥗✨', 'Healthy Eating Without Deprivation 🥗✨');
+  String get nutritionHeroSub => tr(
+        'نظام غذائي مخصص لحالتك بالذكاء الاصطناعي مع بدائل حلويات صحية لذيذة',
+        'AI-personalized lupus meal plans & delicious healthy dessert swaps',
+      );
+  String get tabAiNutrition => tr('خطتي بالـ AI', 'AI Planner');
+  String get tabAllowedAvoid => tr('المسموح والممنوع', "Do's & Don'ts");
+  String get tabHealthyDesserts => tr('حلويات صحية', 'Healthy Sweets');
+
+  // Conditions
+  String get condSteroids => tr('باخد كورتيزون', 'On Steroids');
+  String get condHypertension => tr('ضغط عالي', 'High Blood Pressure');
+  String get condDiabetes => tr('سكر', 'Diabetes');
+  String get condKidney => tr('ذئبة كلوية / كلى', 'Kidney Care');
+  String get condAnemia => tr('أنيميا', 'Anemia');
+  String get condLactoseFree => tr('بدون لاكتوز', 'Lactose-Free');
+
+  String get selectConditionsTitle => tr(
+        'هل عندك حالات مصاحبة للذئبة؟ (اختياري)',
+        'Any co-existing conditions? (Optional)',
+      );
+  String get nutritionInputLabel => tr(
+        'احكيلي بتحبي إيه أو بتشتهي إيه أو أي حساسية',
+        'Tell me what you love, crave, or avoid',
+      );
+  String get nutritionInputHint => tr(
+        'مثال: عندي ذئبة وباخد كورتيزون وبحب الشوكولاتة والرز ومش بحب السمك...',
+        'e.g. I have lupus on steroids, love chocolate & rice, dislike fish...',
+      );
+  String get quickPromptSweets =>
+      tr('بشتهي حلويات وشوكولاتة', 'Craving sweets & chocolate');
+  String get quickPromptSteroids =>
+      tr('باخد كورتيزون وخايفة من الوزن', 'On steroids, watching weight');
+  String get quickPromptEnergy =>
+      tr('عايزة أكل يزود طاقتي', 'Energy-boosting meals');
+  String get generatePlanBtn =>
+      tr('إنشاء نظامي الغذائي الذكي ✨', 'Generate My Smart Plan ✨');
+  String get generatingPlanLabel =>
+      tr('جاري تصميم نظامك الغذائي المخصص...', 'Crafting your tailored plan...');
+  String get aiPoweredBadge => tr('مخصص بالـ AI ✨', 'AI Personalized ✨');
+  String get smartGuideBadge => tr('خطة تغذية ذكية 🌿', 'Smart Nutrition Plan 🌿');
+  String get allowedFoodsTitle => tr('أطعمة مسموحة ومفيدة لكِ ✅', 'Recommended for You ✅');
+  String get avoidFoodsTitle => tr('أطعمة يُفضّل تجنبها أو تقليلها ❌', 'Limit or Avoid ❌');
+  String get dailyMealsTitle => tr('جدول وجبات مقترح لليوم 🍽️', "Today's Suggested Meals 🍽️");
+  String get sweetSwapsTitle => tr('بدائل حلويات صحية بدون حرمان 🍰', 'Guilt-Free Sweet Swaps 🍰');
+  String get nutritionNoteTitle => tr('نصيحة طبية لحالتك 💡', 'Tailored Care Tip 💡');
+
+  // Desserts
+  String prepMinutesLabel(int mins) => isArabic ? '$mins دقيقة' : '$mins min';
+  String get ingredientsTitle => tr('المكونات', 'Ingredients');
+  String get stepsTitle => tr('طريقة التحضير', 'Preparation Steps');
+  String get whyGoodForLupusTitle =>
+      tr('ليه الوصفة دي مناسبة ليكي؟ 💜', 'Why This Recipe Fits You 💜');
+  String get recipeDetailsTitle => tr('تفاصيل الوصفة', 'Recipe Details');
+
+  // Onboarding
+  String get onboardingSkip => tr('تخطي', 'Skip');
+  String get onboardingNext => tr('التالي', 'Next');
+  String get onboardingGetStarted => tr('ابدأ رحلتك الآن', 'Start Your Journey');
+
+  String get onboardingBadge1 => tr('رحلتك بأمان', 'Your Safe Journey');
+  String get onboardingTitle1 =>
+      tr('مش لوحدك في رحلة الذئبة', 'You Are Not Alone in This');
+  String get onboardingSubtitle1 => tr(
+        'عارف يعني إيه تعيش مع الذئبة؟ إحنا هنا علشان نسهلها عليك خطوة بخطوة، من غير توتر ولا تعب.',
+        "Living with lupus doesn't have to feel overwhelming. We're here to make every step lighter and calmer.",
+      );
+
+  String get onboardingBadge2 => tr('متابعة ذكية', 'Smart Tracking');
+  String get onboardingTitle2 =>
+      tr('افهم جسمك ومشاعرك أكتر', 'Understand Your Body & Mood');
+  String get onboardingSubtitle2 => tr(
+        'سجّل يومك، مشاعرك، والأعراض اللي حاسس بيها، وخلّي التطبيق يساعدك تتابع حالتك بوضوح.',
+        'Log your day, feelings, and symptoms effortlessly so you can spot patterns and stay in control.',
+      );
+
+  String get onboardingBadge3 => tr('مواعيدك منظمة', 'Effortless Routine');
+  String get onboardingTitle3 =>
+      tr('أدويتك ومواعيدك دايماً في وقتها', 'Never Miss a Dose Again');
+  String get onboardingSubtitle3 => tr(
+        'هنفكرك بمواعيد أدويتك ونساعدك ترتب يومك الصحي بكل سهولة من غير ما تتعب دماغك.',
+        'Gentle medication reminders and smart daily organization so you can focus on feeling your best.',
+      );
 }
 
 class _AppLocalizationsDelegate

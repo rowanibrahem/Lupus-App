@@ -5,56 +5,41 @@ import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/custom_app_bar.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
-import 'package:lupus_app/core/utils/widget_extensions.dart';
 import 'package:lupus_app/features/community_support/data/models/community_models.dart';
 import 'package:lupus_app/features/community_support/presentation/manager/community_support_cubit.dart';
-import 'package:lupus_app/features/community_support/presentation/views/widgets/activities_tab.dart';
-import 'package:lupus_app/features/community_support/presentation/views/widgets/activities_tab_list.dart';
+import 'package:lupus_app/features/community_support/presentation/views/widgets/financial_support_card.dart';
 
 class ActivitiesView extends StatefulWidget {
   const ActivitiesView({
     super.key,
     required this.communityId,
-    this.initialTabIndex = 0,
   });
 
   final String communityId;
-  final int initialTabIndex;
 
   @override
   State<ActivitiesView> createState() => _ActivitiesViewState();
 }
 
 class _ActivitiesViewState extends State<ActivitiesView> {
-  late final ValueNotifier<int> _selectedTab;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
   @override
-  void initState() {
-    super.initState();
-    _selectedTab = ValueNotifier(widget.initialTabIndex.clamp(0, 2));
-  }
-
-  @override
   void dispose() {
-    _selectedTab.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _openAddScreen() async {
-    final result = await Navigator.pushNamed(
+  void _openAddScreen() {
+    Navigator.pushNamed(
       context,
       Routes.addDonation,
       arguments: {
         'communityId': widget.communityId,
-        'initialTabIndex': _selectedTab.value,
+        'isCharityContext': true,
       },
     );
-    if (result is int && mounted) {
-      _selectedTab.value = result.clamp(0, 2);
-    }
   }
 
   @override
@@ -71,18 +56,26 @@ class _ActivitiesViewState extends State<ActivitiesView> {
           );
         }
         final isCharity = state.userRole == CommunityUserRole.charity;
+        final q = _searchQuery.trim().toLowerCase();
+        final financialItems = q.isEmpty
+            ? community.financialSupports
+            : community.financialSupports
+                .where((item) =>
+                    item.title.toLowerCase().contains(q) ||
+                    item.description.toLowerCase().contains(q))
+                .toList();
 
         return Scaffold(
           appBar: CustomAppBar(
             title: l10n.tr(
-              'الأنشطة والحالات المحتاجة',
-              'Activities & Needed Cases',
+              'حالات الدعم المادي',
+              'Financial Support Cases',
             ),
           ),
           floatingActionButton: FloatingActionButton(
             tooltip: isCharity
                 ? l10n.tr('إضافة حالة جديدة', 'Add New Case')
-                : l10n.tr('أضف تبرعك', 'Add Your Donation'),
+                : l10n.tr('أضف تبرعك للجمعية', 'Donate to Charity'),
             onPressed: _openAddScreen,
             shape: const CircleBorder(),
             backgroundColor: AppColors.primary(context),
@@ -90,7 +83,9 @@ class _ActivitiesViewState extends State<ActivitiesView> {
             child: const Icon(Icons.add),
           ),
           body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // ── Search Bar ──────────────────────────────────
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: TextFormField(
@@ -98,8 +93,8 @@ class _ActivitiesViewState extends State<ActivitiesView> {
                   onChanged: (val) => setState(() => _searchQuery = val),
                   decoration: InputDecoration(
                     hintText: l10n.tr(
-                      'ابحث عن حالة، دواء، أو مساهمة...',
-                      'Search for a case, medicine, or contribution...',
+                      'ابحث في حالات الدعم المادي...',
+                      'Search financial support cases...',
                     ),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -116,8 +111,10 @@ class _ActivitiesViewState extends State<ActivitiesView> {
                   ),
                 ),
               ),
+
+              // ── Charity Name + Role Switcher ────────────────
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                 child: Row(
                   children: [
                     Icon(
@@ -131,10 +128,10 @@ class _ActivitiesViewState extends State<ActivitiesView> {
                     Expanded(
                       child: Text(
                         isCharity
-                            ? l10n.tr('وضع الجمعية (نشر حالات)',
-                                'Charity Mode (Publish Cases)')
-                            : l10n.tr('وضع المتبرع (إضافة مساهمة)',
-                                'Donor Mode (Add Contribution)'),
+                            ? l10n.tr('وضع الجمعية (نشر حالة دعم مادي)',
+                                'Charity Mode (Publish Financial Case)')
+                            : l10n.tr('الدعم المادي — ${community.name}',
+                                'Financial Support — ${community.name}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Styles.text11PrimaryW600(context),
@@ -161,16 +158,37 @@ class _ActivitiesViewState extends State<ActivitiesView> {
                   ],
                 ),
               ),
-              ActivitiesTab(selectedTab: _selectedTab).paddingBottom(8),
+
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                child: Divider(color: AppColors.subtleBorder(context))
-                    .paddingBottom(4),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Divider(color: AppColors.subtleBorder(context)),
               ),
-              ActivitiesTabList(
-                selectedTab: _selectedTab,
-                community: community,
-                searchQuery: _searchQuery,
+
+              // ── Financial Support List ──────────────────────
+              Expanded(
+                child: financialItems.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            l10n.tr(
+                              'لا توجد حالات دعم مادي مطابقة حالياً',
+                              'No matching financial support cases',
+                            ),
+                            textAlign: TextAlign.center,
+                            style: Styles.text12GrayW400(context),
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 88),
+                        itemCount: financialItems.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 16),
+                        itemBuilder: (context, index) => FinancialSupportCard(
+                          communityId: community.id,
+                          financialSupport: financialItems[index],
+                        ),
+                      ),
               ),
             ],
           ),

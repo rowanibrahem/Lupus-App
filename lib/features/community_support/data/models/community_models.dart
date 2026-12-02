@@ -4,6 +4,10 @@ enum CommunityUserRole { donor, charity }
 
 enum DonationPaymentMethod { creditCard, vodafoneCash }
 
+enum DonationItemCategory { medicine, medicalSupplies, other }
+
+enum ContributionStatus { available, delivered }
+
 enum MedicalCaseType { medicine, bloodDonation }
 
 enum CaseUrgency { urgent, normal }
@@ -99,10 +103,16 @@ class ContributionItem {
   final String title;
   final String description;
   final String donorName;
+  final String donorAvatar;
   final String phone;
-  final String? medicineName;
+  final DonationItemCategory category;
+  final ContributionStatus status;
+  final String? itemName;
   final String? quantity;
   final String? expiryDate;
+  final String? location;
+  final String? communityId;
+  final String? communityName;
   final String image;
   final String? localImagePath;
   final String? attachmentName;
@@ -113,15 +123,53 @@ class ContributionItem {
     required this.title,
     required this.description,
     required this.donorName,
+    this.donorAvatar = 'assets/images/chat1.png',
     required this.phone,
-    this.medicineName,
+    this.category = DonationItemCategory.medicine,
+    this.status = ContributionStatus.available,
+    this.itemName,
     this.quantity,
     this.expiryDate,
+    this.location,
+    this.communityId,
+    this.communityName,
     required this.image,
     this.localImagePath,
     this.attachmentName,
     required this.createdAt,
   });
+
+  bool get isLinkedToCharity =>
+      communityId != null && communityId!.trim().isNotEmpty;
+
+  bool get isDelivered => status == ContributionStatus.delivered;
+
+  String get donorChatThreadId => 'donor_$id';
+
+  ContributionItem copyWith({
+    ContributionStatus? status,
+  }) {
+    return ContributionItem(
+      id: id,
+      title: title,
+      description: description,
+      donorName: donorName,
+      donorAvatar: donorAvatar,
+      phone: phone,
+      category: category,
+      status: status ?? this.status,
+      itemName: itemName,
+      quantity: quantity,
+      expiryDate: expiryDate,
+      location: location,
+      communityId: communityId,
+      communityName: communityName,
+      image: image,
+      localImagePath: localImagePath,
+      attachmentName: attachmentName,
+      createdAt: createdAt,
+    );
+  }
 }
 
 class MedicalNeedCase {
@@ -130,8 +178,11 @@ class MedicalNeedCase {
   final String description;
   final MedicalCaseType caseType;
   final String organizationLabel;
+  final String? communityId;
+  final String? communityName;
   final CaseUrgency urgency;
   final String phone;
+  final String? location;
   final String image;
   final String? localImagePath;
   final String? customQuickMessage;
@@ -143,13 +194,21 @@ class MedicalNeedCase {
     required this.description,
     required this.caseType,
     this.organizationLabel = 'عبر جمعية',
+    this.communityId,
+    this.communityName,
     this.urgency = CaseUrgency.urgent,
     required this.phone,
+    this.location,
     required this.image,
     this.localImagePath,
     this.customQuickMessage,
     required this.createdAt,
   });
+
+  bool get isLinkedToCharity =>
+      communityId != null && communityId!.trim().isNotEmpty;
+
+  String get chatThreadId => isLinkedToCharity ? communityId! : 'case_$id';
 
   String get requestTypeLabel => caseType == MedicalCaseType.medicine
       ? 'حالة دواء مسجّلة'
@@ -217,8 +276,6 @@ class CommunityModel {
   final List<CommunityServiceItem> availableServices;
   final List<CommunityContactMethod> contactMethods;
   final List<FinancialSupportCase> financialSupports;
-  final List<ContributionItem> contributions;
-  final List<MedicalNeedCase> medicines;
 
   const CommunityModel({
     required this.id,
@@ -230,8 +287,6 @@ class CommunityModel {
     required this.availableServices,
     required this.contactMethods,
     required this.financialSupports,
-    required this.contributions,
-    required this.medicines,
   });
 
   CommunityModel copyWith({
@@ -244,8 +299,6 @@ class CommunityModel {
     List<CommunityServiceItem>? availableServices,
     List<CommunityContactMethod>? contactMethods,
     List<FinancialSupportCase>? financialSupports,
-    List<ContributionItem>? contributions,
-    List<MedicalNeedCase>? medicines,
   }) {
     return CommunityModel(
       id: id ?? this.id,
@@ -257,8 +310,6 @@ class CommunityModel {
       availableServices: availableServices ?? this.availableServices,
       contactMethods: contactMethods ?? this.contactMethods,
       financialSupports: financialSupports ?? this.financialSupports,
-      contributions: contributions ?? this.contributions,
-      medicines: medicines ?? this.medicines,
     );
   }
 }

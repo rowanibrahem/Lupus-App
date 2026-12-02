@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lupus_app/core/localization/app_localizations.dart';
 import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/custom_card.dart';
+import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
 import 'package:lupus_app/core/utils/widget_extensions.dart';
 import 'package:lupus_app/features/community_support/data/models/community_models.dart';
@@ -11,16 +12,18 @@ import 'package:lupus_app/features/community_support/data/models/community_model
 class MedicineCard extends StatelessWidget {
   const MedicineCard({
     super.key,
-    required this.communityId,
     required this.medicine,
   });
 
-  final String communityId;
   final MedicalNeedCase medicine;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final badgeText = medicine.isLinkedToCharity
+        ? medicine.organizationLabel
+        : l10n.tr('طلب مباشر', 'Direct Request');
+
     return CustomCard(
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,28 +49,65 @@ class MedicineCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: medicine.urgency == CaseUrgency.urgent
+                        ? AppColors.warningBg(context)
+                        : AppColors.lavenderCard(context),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    badgeText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: medicine.urgency == CaseUrgency.urgent
+                          ? AppColors.warningText(context)
+                          : AppColors.primary(context),
+                    ),
+                  ),
+                ).paddingBottom(6),
                 Text(
                   medicine.title,
                   style: Styles.text14BlackW700(context),
-                ).paddingBottom(6),
+                ).paddingBottom(4),
                 Text(
                   medicine.description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Styles.text12GrayW400(context),
-                ).paddingBottom(8),
+                ).paddingBottom(6),
+                if (medicine.location != null &&
+                    medicine.location!.trim().isNotEmpty)
+                  Row(
+                    children: [
+                      const Icon(Icons.location_on,
+                          color: Colors.red, size: 13),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          medicine.location!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Styles.text12GrayBlueW500(context)
+                              .copyWith(fontSize: 11),
+                        ),
+                      ),
+                    ],
+                  ).paddingBottom(8),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: SizedBox(
-                    height: 38,
+                    height: 36,
                     child: ElevatedButton(
                       onPressed: () => Navigator.pushNamed(
                         context,
                         Routes.medicineDetails,
-                        arguments: {
-                          'communityId': communityId,
-                          'medicine': medicine,
-                        },
+                        arguments: medicine,
                       ),
                       child: Text(
                         l10n.tr('تواصل مع الحالة', 'Contact Case'),

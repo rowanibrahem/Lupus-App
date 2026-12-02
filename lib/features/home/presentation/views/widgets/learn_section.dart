@@ -32,8 +32,10 @@ class LearnSection extends StatelessWidget {
               style: Styles.text16BlackW700(context),
             ),
             TextButton(
-              onPressed: () =>
-                  Navigator.of(context).pushNamed(Routes.allServices),
+              onPressed: () => Navigator.of(context).pushNamed(
+                Routes.awareness,
+                arguments: 3,
+              ),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 minimumSize: Size.zero,
@@ -62,6 +64,10 @@ class LearnSection extends StatelessWidget {
                 width: cardWidth,
                 author: article.author,
                 text: article.text,
+                onTap: () => Navigator.of(context).pushNamed(
+                  Routes.awareness,
+                  arguments: 3,
+                ),
               );
             },
           ),
