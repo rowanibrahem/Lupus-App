@@ -12,6 +12,7 @@ import 'package:lupus_app/features/auth/presentation/views/login_view.dart';
 import 'package:lupus_app/features/community_support/presentation/manager/community_support_cubit.dart';
 import 'package:lupus_app/features/psychological_support/presentation/manager/psychological_support_cubit.dart';
 import 'package:lupus_app/features/religion/presentation/views/widgets/religion_overlay_host.dart';
+import 'package:lupus_app/features/splash_screen/presentation/splash_view.dart';
 
 class LupusApp extends StatelessWidget {
   const LupusApp({super.key});
@@ -52,7 +53,7 @@ class LupusApp extends StatelessWidget {
                     if (child == null) return const SizedBox.shrink();
                     return ReligionOverlayHost(child: child);
                   },
-                  home: const LoginView(),
+                  home: const SplashView(),
                 );
               },
             );
