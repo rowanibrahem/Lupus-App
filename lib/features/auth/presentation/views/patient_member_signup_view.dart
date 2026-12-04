@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lupus_app/core/auth/user_role.dart';
+import 'package:lupus_app/core/auth/user_session_cubit.dart';
 import 'package:lupus_app/core/constants/app_text.dart';
 import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/body_view.dart';
@@ -42,6 +44,7 @@ class _PatientMemberSignupViewState extends State<PatientMemberSignupView> {
                 onPressed: () {
                   if (formKey.currentState!.validate()) {
                     formKey.currentState!.save();
+                    UserSessionCubit.loginWithRole(context, role: UserRole.patientFamily);
                     Navigator.of(context).pushNamedAndRemoveUntil(
                       Routes.bottomNavBar,
                       (route) => false,

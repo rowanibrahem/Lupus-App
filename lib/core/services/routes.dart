@@ -67,6 +67,10 @@ class Routes {
   static const scholarTalksAll = "/scholarTalksAll";
   static const nutrition = "/nutrition";
   static const healthyDessertDetails = "/healthyDessertDetails";
+  static const labs = "/labs";
+  static const labDetails = "/labDetails";
+  static const careStore = "/careStore";
+  static const careProductDetails = "/careProductDetails";
   
 
 // ListenAndRelaxView

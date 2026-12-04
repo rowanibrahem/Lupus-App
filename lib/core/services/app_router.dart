@@ -13,6 +13,8 @@ import 'package:lupus_app/features/awareness/presentation/views/awareness_articl
 import 'package:lupus_app/features/awareness/presentation/views/awareness_drug_details_view.dart';
 import 'package:lupus_app/features/awareness/presentation/views/awareness_symptom_details_view.dart';
 import 'package:lupus_app/features/awareness/presentation/views/awareness_view.dart';
+import 'package:lupus_app/features/care_store/presentation/views/care_product_details_view.dart';
+import 'package:lupus_app/features/care_store/presentation/views/care_store_view.dart';
 import 'package:lupus_app/features/community_support/data/models/community_models.dart';
 import 'package:lupus_app/features/community_support/presentation/views/activities_view.dart';
 import 'package:lupus_app/features/community_support/presentation/views/add_donation_view.dart';
@@ -29,7 +31,9 @@ import 'package:lupus_app/features/diary/presentation/views/diary_view.dart';
 import 'package:lupus_app/features/doctors/presentation/views/doctor_details_view.dart';
 import 'package:lupus_app/features/doctors/presentation/views/doctors_view.dart';
 import 'package:lupus_app/features/home/presentation/views/all_services_view.dart';
-import 'package:lupus_app/features/home/presentation/views/bottom_nav_bar_view.dart';
+import 'package:lupus_app/features/home/presentation/views/role_home_view.dart';
+import 'package:lupus_app/features/labs/presentation/views/lab_details_view.dart';
+import 'package:lupus_app/features/labs/presentation/views/labs_view.dart';
 import 'package:lupus_app/features/medical_test/presentation/views/medical_main_view.dart';
 import 'package:lupus_app/features/medical_test/presentation/views/medical_new_test_view.dart';
 import 'package:lupus_app/features/medical_test/presentation/views/medical_old_test_view.dart';
@@ -88,7 +92,7 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const ForgetPasswordView());
 
       case Routes.bottomNavBar:
-        return MaterialPageRoute(builder: (_) => const BottomNavBarView());
+        return MaterialPageRoute(builder: (_) => const RoleHomeView());
 
       case Routes.patientRegister:
         return MaterialPageRoute(builder: (_) => const PatientSignupView());
@@ -285,6 +289,24 @@ class AppRouter {
         final recipe = settings.arguments as HealthyDessertModel;
         return MaterialPageRoute(
           builder: (_) => HealthyDessertDetailsView(recipe: recipe),
+        );
+
+      case Routes.labs:
+        return MaterialPageRoute(builder: (_) => const LabsView());
+
+      case Routes.labDetails:
+        final labId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => LabDetailsView(labId: labId),
+        );
+
+      case Routes.careStore:
+        return MaterialPageRoute(builder: (_) => const CareStoreView());
+
+      case Routes.careProductDetails:
+        final productId = settings.arguments as String;
+        return MaterialPageRoute(
+          builder: (_) => CareProductDetailsView(productId: productId),
         );
       case Routes.communitySupport:
         final args = settings.arguments as Map<String, dynamic>?;

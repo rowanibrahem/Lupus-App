@@ -10,6 +10,7 @@ enum PharmacyMedicineCategory {
   immunosuppressant,
   supplements,
   painRelief,
+  general,
 }
 
 class PharmacyMedicineModel {
@@ -53,5 +54,32 @@ class PharmacyMedicineModel {
         nameEn.toLowerCase().contains(q) ||
         scientificName.toLowerCase().contains(q) ||
         strength.toLowerCase().contains(q);
+  }
+
+  PharmacyMedicineModel copyWith({
+    String? nameAr,
+    String? nameEn,
+    String? scientificName,
+    String? strength,
+    double? priceEgp,
+    MedicineAvailability? availability,
+    PharmacyMedicineCategory? category,
+    bool? requiresPrescription,
+    String? alternativeAr,
+    String? alternativeEn,
+  }) {
+    return PharmacyMedicineModel(
+      id: id,
+      nameAr: nameAr ?? this.nameAr,
+      nameEn: nameEn ?? this.nameEn,
+      scientificName: scientificName ?? this.scientificName,
+      strength: strength ?? this.strength,
+      priceEgp: priceEgp ?? this.priceEgp,
+      availability: availability ?? this.availability,
+      category: category ?? this.category,
+      requiresPrescription: requiresPrescription ?? this.requiresPrescription,
+      alternativeAr: alternativeAr ?? this.alternativeAr,
+      alternativeEn: alternativeEn ?? this.alternativeEn,
+    );
   }
 }

@@ -23,6 +23,7 @@ class PharmacyModel {
   final String workingHoursEn;
   final String phone;
   final bool isLupusPartner;
+  final int lupusDiscountPercent;
   final List<PharmacyMedicineModel> medicines;
 
   const PharmacyModel({
@@ -48,6 +49,7 @@ class PharmacyModel {
     required this.workingHoursEn,
     required this.phone,
     required this.isLupusPartner,
+    this.lupusDiscountPercent = 0,
     required this.medicines,
   });
 
@@ -75,5 +77,58 @@ class PharmacyModel {
     final q = query.trim();
     if (q.isEmpty) return const [];
     return medicines.where((m) => m.matchesQuery(q)).toList();
+  }
+
+  PharmacyModel copyWith({
+    String? nameAr,
+    String? nameEn,
+    String? pharmacistNameAr,
+    String? pharmacistNameEn,
+    String? areaAr,
+    String? areaEn,
+    String? addressAr,
+    String? addressEn,
+    double? distanceKm,
+    double? rating,
+    int? reviewsCount,
+    bool? isOpenNow,
+    bool? is24Hours,
+    bool? hasDelivery,
+    double? deliveryFeeEgp,
+    String? deliveryEtaAr,
+    String? deliveryEtaEn,
+    String? workingHoursAr,
+    String? workingHoursEn,
+    String? phone,
+    bool? isLupusPartner,
+    int? lupusDiscountPercent,
+    List<PharmacyMedicineModel>? medicines,
+  }) {
+    return PharmacyModel(
+      id: id,
+      nameAr: nameAr ?? this.nameAr,
+      nameEn: nameEn ?? this.nameEn,
+      pharmacistNameAr: pharmacistNameAr ?? this.pharmacistNameAr,
+      pharmacistNameEn: pharmacistNameEn ?? this.pharmacistNameEn,
+      areaAr: areaAr ?? this.areaAr,
+      areaEn: areaEn ?? this.areaEn,
+      addressAr: addressAr ?? this.addressAr,
+      addressEn: addressEn ?? this.addressEn,
+      distanceKm: distanceKm ?? this.distanceKm,
+      rating: rating ?? this.rating,
+      reviewsCount: reviewsCount ?? this.reviewsCount,
+      isOpenNow: isOpenNow ?? this.isOpenNow,
+      is24Hours: is24Hours ?? this.is24Hours,
+      hasDelivery: hasDelivery ?? this.hasDelivery,
+      deliveryFeeEgp: deliveryFeeEgp ?? this.deliveryFeeEgp,
+      deliveryEtaAr: deliveryEtaAr ?? this.deliveryEtaAr,
+      deliveryEtaEn: deliveryEtaEn ?? this.deliveryEtaEn,
+      workingHoursAr: workingHoursAr ?? this.workingHoursAr,
+      workingHoursEn: workingHoursEn ?? this.workingHoursEn,
+      phone: phone ?? this.phone,
+      isLupusPartner: isLupusPartner ?? this.isLupusPartner,
+      lupusDiscountPercent: lupusDiscountPercent ?? this.lupusDiscountPercent,
+      medicines: medicines ?? this.medicines,
+    );
   }
 }

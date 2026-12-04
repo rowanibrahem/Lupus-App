@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lupus_app/core/auth/user_role.dart';
+import 'package:lupus_app/core/auth/user_session_cubit.dart';
 import 'package:lupus_app/core/constants/app_text.dart';
 import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/body_view.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
 import 'package:lupus_app/features/auth/data/modals/doctor_signup_model.dart';
-import 'package:lupus_app/features/psychological_support/data/models/support_models.dart';
-import 'package:lupus_app/features/psychological_support/presentation/manager/psychological_support_cubit.dart';
 import 'package:lupus_app/features/auth/presentation/views/widgets/already_have_account_text.dart';
 import 'package:lupus_app/features/auth/presentation/views/widgets/auth_banner.dart';
 import 'package:lupus_app/features/auth/presentation/views/widgets/doctor_signup_step_one_actions.dart';
@@ -127,9 +126,7 @@ class _DoctorSignupViewState extends State<DoctorSignupView> {
                     onPressed: () {
                       if (step2FormKey.currentState!.validate()) {
                         step2FormKey.currentState!.save();
-                        context
-                            .read<PsychologicalSupportCubit>()
-                            .setUserRole(AppUserRole.doctor);
+                        UserSessionCubit.loginWithRole(context, role: UserRole.doctor);
                         Navigator.of(context).pushNamedAndRemoveUntil(
                           Routes.bottomNavBar,
                           (route) => false,

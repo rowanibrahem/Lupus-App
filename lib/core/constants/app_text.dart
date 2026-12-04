@@ -22,7 +22,7 @@ class AppText {
   static const charity = 'جمعية خيرية';
   static const patientFamily = 'أهل المريض';
   static const pharmacy = 'صيدلية';
-  static const organization = 'مؤسسة';
+  static const organization = 'جمعية';
   static const join = 'انضم الى مجتمعنا';
   static const chooseAccount = 'اختار نوع حسابك';
   static const chooseAccountSubText = 'قولنا إنت مين علشان نقدر نساعدك بطريقتنا الخاصة';
@@ -52,8 +52,8 @@ class AppText {
   static const address = 'العنوان';
   static const enterAddress = 'طنطا - حي ثاني';
   static const pharmacyName = 'أسم الصيدلة';
-  static const organizationSignupTitle = 'إنشاء حساب (مؤسسة)';
-  static const organizationName = 'اسم المؤسسة';
+  static const organizationSignupTitle = 'إنشاء حساب (جمعية)';
+  static const organizationName = 'اسم الجمعية';
   static const fieldOfWork = 'مجال العمل';
   static const addLink = 'أضف الرابط';
   static const websiteOrFacebookLink = 'رابط الموقع/الفيسبوك';

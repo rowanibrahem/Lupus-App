@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -8,6 +9,8 @@ import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
 import 'package:lupus_app/features/pharmacies/data/models/pharmacy_medicine_model.dart';
 import 'package:lupus_app/features/pharmacies/data/models/pharmacy_model.dart';
+import 'package:lupus_app/features/pharmacies/data/models/pharmacy_reservation_model.dart';
+import 'package:lupus_app/features/pharmacies/presentation/view_models/pharmacy_view_model.dart';
 import 'package:lupus_app/features/pharmacies/presentation/views/widgets/pharmacy_medicine_card.dart';
 import 'package:lupus_app/features/pharmacies/presentation/views/widgets/pharmacy_reservation_sheet.dart';
 
@@ -46,25 +49,262 @@ class _PharmacyDetailsBodyState extends State<PharmacyDetailsBody> {
         return l10n.medCatSupplements;
       case PharmacyMedicineCategory.painRelief:
         return l10n.medCatPain;
+      case PharmacyMedicineCategory.general:
+        return l10n.tr('أدوية عامة', 'General');
     }
+  }
+
+  Future<void> _showSendPrescriptionSheet(
+    BuildContext context,
+    PharmacyModel pharmacy,
+  ) async {
+    final l10n = context.l10n;
+    String? pickedFileName;
+    ReservationFulfillment fulfillment = pharmacy.hasDelivery
+        ? ReservationFulfillment.delivery
+        : ReservationFulfillment.pickup;
+    final addressCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (sheetCtx, setSheetState) {
+            final primary = AppColors.primary(sheetCtx);
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                20 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.tr('إرسال روشتة للصيدلية', 'Send Prescription'),
+                      style: Styles.text16BlackW700(sheetCtx),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      pharmacy.displayName(l10n.isArabic),
+                      style: Styles.text12Gray(sheetCtx),
+                    ),
+                    const SizedBox(height: 14),
+                    InkWell(
+                      onTap: () async {
+                        try {
+                          final result = await FilePicker.pickFiles(
+                            type: FileType.custom,
+                            allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+                          );
+                          if (result != null && result.files.isNotEmpty) {
+                            setSheetState(
+                              () => pickedFileName = result.files.first.name,
+                            );
+                          }
+                        } catch (_) {}
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.lavenderCard(sheetCtx),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: primary.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.upload_file_rounded, color: primary),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                pickedFileName ??
+                                    l10n.tr(
+                                      'اضغط لإرفاق صورة الروشتة أو ملف PDF',
+                                      'Tap to attach prescription photo or PDF',
+                                    ),
+                                style: Styles.text12BlackW700(sheetCtx),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ChoiceChip(
+                            selected:
+                                fulfillment == ReservationFulfillment.pickup,
+                            selectedColor: primary,
+                            label: Center(
+                              child: Text(
+                                l10n.tr('استلام من الصيدلية', 'Pickup'),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: fulfillment ==
+                                          ReservationFulfillment.pickup
+                                      ? Colors.white
+                                      : AppColors.textPrimary(sheetCtx),
+                                ),
+                              ),
+                            ),
+                            onSelected: (_) => setSheetState(
+                              () => fulfillment = ReservationFulfillment.pickup,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        if (pharmacy.hasDelivery)
+                          Expanded(
+                            child: ChoiceChip(
+                              selected: fulfillment ==
+                                  ReservationFulfillment.delivery,
+                              selectedColor: primary,
+                              label: Center(
+                                child: Text(
+                                  l10n.tr('توصيل للمنزل', 'Delivery'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: fulfillment ==
+                                            ReservationFulfillment.delivery
+                                        ? Colors.white
+                                        : AppColors.textPrimary(sheetCtx),
+                                  ),
+                                ),
+                              ),
+                              onSelected: (_) => setSheetState(
+                                () => fulfillment =
+                                    ReservationFulfillment.delivery,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (fulfillment == ReservationFulfillment.delivery) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: addressCtrl,
+                        decoration: InputDecoration(
+                          hintText: l10n.tr(
+                            'عنوان التوصيل...',
+                            'Delivery address...',
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: notesCtrl,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        hintText: l10n.tr(
+                          'ملاحظات للصيدلي (اختياري)...',
+                          'Notes for pharmacist (optional)...',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          final file = pickedFileName ??
+                              l10n.tr('روشتة_طبية.jpg', 'prescription.jpg');
+                          PharmacyViewModel.instance.submitPrescriptionOrder(
+                            pharmacy: pharmacy,
+                            fileName: file,
+                            fulfillment: fulfillment,
+                            deliveryAddress: addressCtrl.text.trim(),
+                            notes: notesCtrl.text.trim(),
+                          );
+                          Navigator.pop(sheetCtx);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                l10n.tr(
+                                  'تم إرسال الروشتة للصيدلية بنجاح وسيتم الرد عليك بالتوافر والسعر',
+                                  'Prescription sent to pharmacy successfully',
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.send_rounded, size: 18),
+                        label: Text(l10n.tr('إرسال الروشتة', 'Send Prescription')),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final isDark = AppColors.isDark(context);
-    final primary = AppColors.primary(context);
-    final isAr = l10n.isArabic;
-    final pharmacy = widget.pharmacy;
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final horizontalPadding = screenWidth > 700 ? 28.0 : 16.0;
+    return AnimatedBuilder(
+      animation: PharmacyViewModel.instance,
+      builder: (context, _) {
+        final l10n = context.l10n;
+        final isDark = AppColors.isDark(context);
+        final primary = AppColors.primary(context);
+        final isAr = l10n.isArabic;
+        final pharmacy =
+            PharmacyViewModel.instance.getById(widget.pharmacy.id) ??
+                widget.pharmacy;
+        final screenWidth = MediaQuery.sizeOf(context).width;
+        final horizontalPadding = screenWidth > 700 ? 28.0 : 16.0;
 
-    final filteredMeds = pharmacy.medicines.where((med) {
-      final matchesCat = _selectedCategory == PharmacyMedicineCategory.all ||
-          med.category == _selectedCategory;
-      final matchesQuery = med.matchesQuery(_query);
-      return matchesCat && matchesQuery;
-    }).toList();
+        final filteredMeds = pharmacy.medicines.where((med) {
+          final matchesCat =
+              _selectedCategory == PharmacyMedicineCategory.all ||
+                  med.category == _selectedCategory;
+          final matchesQuery = med.matchesQuery(_query);
+          return matchesCat && matchesQuery;
+        }).toList();
+
+        return _buildBody(
+          context,
+          l10n: l10n,
+          isDark: isDark,
+          primary: primary,
+          isAr: isAr,
+          pharmacy: pharmacy,
+          horizontalPadding: horizontalPadding,
+          filteredMeds: filteredMeds,
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required bool isDark,
+    required Color primary,
+    required bool isAr,
+    required PharmacyModel pharmacy,
+    required double horizontalPadding,
+    required List<PharmacyMedicineModel> filteredMeds,
+  }) {
 
     return Center(
       child: ConstrainedBox(
@@ -256,6 +496,29 @@ class _PharmacyDetailsBodyState extends State<PharmacyDetailsBody> {
                                 ),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  _showSendPrescriptionSheet(context, pharmacy),
+                              icon: const Icon(
+                                Icons.receipt_long_rounded,
+                                size: 18,
+                              ),
+                              label: Text(
+                                l10n.tr(
+                                  'إرسال روشتة للصيدلية',
+                                  'Send Prescription to Pharmacy',
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),

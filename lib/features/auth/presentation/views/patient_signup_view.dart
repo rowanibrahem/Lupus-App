@@ -1,8 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lupus_app/features/psychological_support/data/models/support_models.dart';
-import 'package:lupus_app/features/psychological_support/presentation/manager/psychological_support_cubit.dart';
+import 'package:lupus_app/core/auth/user_role.dart';
+import 'package:lupus_app/core/auth/user_session_cubit.dart';
 import 'package:lupus_app/core/constants/app_constants.dart';
 import 'package:lupus_app/core/constants/app_text.dart';
 import 'package:lupus_app/core/services/routes.dart';
@@ -112,7 +111,7 @@ class _PatientSignupViewState extends State<PatientSignupView> {
   }
 
   void _completeSignup() {
-    context.read<PsychologicalSupportCubit>().setUserRole(AppUserRole.patient);
+    UserSessionCubit.loginWithRole(context, role: UserRole.patient);
     Navigator.of(context).pushNamedAndRemoveUntil(
       Routes.bottomNavBar,
       (route) => false,

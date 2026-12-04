@@ -12,6 +12,8 @@ class CommunitySupportState {
   final String currentUserName;
   final String currentUserAvatar;
 
+  final String activeCommunityId;
+
   const CommunitySupportState({
     required this.communities,
     required this.publicContributions,
@@ -21,7 +23,11 @@ class CommunitySupportState {
     this.userRole = CommunityUserRole.donor,
     this.currentUserName = 'أمل محمد',
     this.currentUserAvatar = 'assets/images/chat1.png',
+    this.activeCommunityId = 'comm_1',
   });
+
+  CommunityModel get myCommunity =>
+      communityById(activeCommunityId) ?? communities.first;
 
   CommunityModel? communityById(String id) {
     for (final c in communities) {
@@ -59,6 +65,7 @@ class CommunitySupportState {
     CommunityUserRole? userRole,
     String? currentUserName,
     String? currentUserAvatar,
+    String? activeCommunityId,
   }) {
     return CommunitySupportState(
       communities: communities ?? this.communities,
@@ -69,6 +76,7 @@ class CommunitySupportState {
       userRole: userRole ?? this.userRole,
       currentUserName: currentUserName ?? this.currentUserName,
       currentUserAvatar: currentUserAvatar ?? this.currentUserAvatar,
+      activeCommunityId: activeCommunityId ?? this.activeCommunityId,
     );
   }
 }
@@ -297,6 +305,123 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
       )..[threadId] = latestList;
       emit(state.copyWith(chatMessagesByThread: latestMap));
     });
+  }
+
+  /// Sends a live message from the Association / Charity to patients/donors.
+  void sendCharityReply({
+    required String threadId,
+    required String text,
+  }) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    final replyMsg = CharityChatMessage(
+      id: 'charity_${DateTime.now().millisecondsSinceEpoch}',
+      text: trimmed,
+      isFromUser: false,
+      sentAt: DateTime.now(),
+    );
+
+    final currentList = List<CharityChatMessage>.from(
+      state.chatMessagesByThread[threadId] ?? const [],
+    )..add(replyMsg);
+
+    final updatedMap = Map<String, List<CharityChatMessage>>.from(
+      state.chatMessagesByThread,
+    )..[threadId] = currentList;
+
+    emit(state.copyWith(chatMessagesByThread: updatedMap));
+  }
+
+  void registerOrUpdateCommunity({
+    required String name,
+    required String phone,
+    required String address,
+    String? link,
+    String? fieldOfWork,
+  }) {
+    final trimmedName = name.trim();
+    final trimmedPhone = phone.trim();
+    final trimmedAddress = address.trim();
+    if (trimmedName.isEmpty && trimmedPhone.isEmpty && trimmedAddress.isEmpty) {
+      return;
+    }
+
+    final current = state.myCommunity;
+    final contacts = List<CommunityContactMethod>.from(current.contactMethods);
+    if (trimmedPhone.isNotEmpty) {
+      final phoneIdx =
+          contacts.indexWhere((c) => c.type == ContactMethodType.phone);
+      final phoneMethod = CommunityContactMethod(
+        icon: Icons.phone_outlined,
+        label: trimmedPhone,
+        type: ContactMethodType.phone,
+      );
+      if (phoneIdx != -1) {
+        contacts[phoneIdx] = phoneMethod;
+      } else {
+        contacts.add(phoneMethod);
+      }
+    }
+    if (link != null && link.trim().isNotEmpty) {
+      final webIdx =
+          contacts.indexWhere((c) => c.type == ContactMethodType.website);
+      final webMethod = CommunityContactMethod(
+        icon: Icons.language,
+        label: link.trim(),
+        type: ContactMethodType.website,
+      );
+      if (webIdx != -1) {
+        contacts[webIdx] = webMethod;
+      } else {
+        contacts.add(webMethod);
+      }
+    }
+
+    updateCommunityProfile(
+      current.copyWith(
+        name: trimmedName.isNotEmpty ? trimmedName : current.name,
+        primaryPhone:
+            trimmedPhone.isNotEmpty ? trimmedPhone : current.primaryPhone,
+        location:
+            trimmedAddress.isNotEmpty ? trimmedAddress : current.location,
+        description: (fieldOfWork != null && fieldOfWork.trim().isNotEmpty)
+            ? 'جمعية متخصصة في $fieldOfWork لدعم مرضى الذئبة الحمراء وتوفير احتياجاتهم.'
+            : current.description,
+        contactMethods: contacts,
+      ),
+    );
+  }
+
+  void updateCommunityProfile(CommunityModel updated) {
+    final updatedList = state.communities.map((c) {
+      if (c.id == updated.id) return updated;
+      return c;
+    }).toList();
+    emit(state.copyWith(
+      communities: updatedList,
+      activeCommunityId: updated.id,
+    ));
+  }
+
+  void deleteFinancialCase(String communityId, String caseId) {
+    final updatedCommunities = state.communities.map((community) {
+      if (community.id != communityId) return community;
+      return community.copyWith(
+        financialSupports:
+            community.financialSupports.where((c) => c.id != caseId).toList(),
+      );
+    }).toList();
+    emit(state.copyWith(communities: updatedCommunities));
+  }
+
+  void deleteMedicalCase(String caseId) {
+    emit(
+      state.copyWith(
+        publicMedicalCases:
+            state.publicMedicalCases.where((c) => c.id != caseId).toList(),
+      ),
+    );
   }
 
   static CommunitySupportState _initialState() {
@@ -547,11 +672,31 @@ class CommunitySupportCubit extends Cubit<CommunitySupportState> {
       ],
     };
 
+    final initialDonations = [
+      DonationReceipt(
+        id: 'don_seed_1',
+        communityId: 'comm_1',
+        caseId: communities.first.financialSupports.first.id,
+        amount: 500,
+        method: DonationPaymentMethod.vodafoneCash,
+        donatedAt: now.subtract(const Duration(hours: 3)),
+      ),
+      DonationReceipt(
+        id: 'don_seed_2',
+        communityId: 'comm_1',
+        caseId: communities.first.financialSupports.first.id,
+        amount: 350,
+        method: DonationPaymentMethod.creditCard,
+        donatedAt: now.subtract(const Duration(days: 1)),
+      ),
+    ];
+
     return CommunitySupportState(
       communities: communities,
       publicContributions: publicContributions,
       publicMedicalCases: publicMedicalCases,
       chatMessagesByThread: initialChats,
+      donationHistory: initialDonations,
     );
   }
 }

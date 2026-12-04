@@ -196,6 +196,16 @@ class PharmacyCard extends StatelessWidget {
                       ),
                       fgColor: isDark ? AppColors.cyan : const Color(0xFF0E7490),
                     ),
+                  if (pharmacy.lupusDiscountPercent > 0)
+                    _BadgeChip(
+                      icon: Icons.local_offer_rounded,
+                      label: l10n.tr(
+                        'خصم ${pharmacy.lupusDiscountPercent}% لمرضى الذئبة',
+                        '${pharmacy.lupusDiscountPercent}% Lupus Discount',
+                      ),
+                      bgColor: AppColors.warningBg(context),
+                      fgColor: AppColors.warningText(context),
+                    ),
                   _BadgeChip(
                     icon: Icons.medication_outlined,
                     label: l10n.medsAvailableCount(pharmacy.availableMedsCount),

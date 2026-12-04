@@ -1806,6 +1806,118 @@ class AppLocalizations {
       tr('ليه الوصفة دي مناسبة ليكي؟ 💜', 'Why This Recipe Fits You 💜');
   String get recipeDetailsTitle => tr('تفاصيل الوصفة', 'Recipe Details');
 
+  // ── Medical Labs (معامل التحاليل والشراكات) Feature ─────────────────────────
+  String get serviceLabs => tr('معامل التحاليل', 'Medical Labs');
+  String get serviceLabsSub => tr(
+        'معامل شريكة بخصومات لمرضى الذئبة ومعامل مدينتك وتقييماتها',
+        'Partner labs with lupus discounts, nearby labs & ratings',
+      );
+  String get labsTitle => tr('معامل التحاليل', 'Medical Labs');
+  String get labsSearchHint => tr(
+        'ابحثي باسم المعمل أو التحليل (مثل ANA، CBC، وظائف كلى)...',
+        'Search lab or test (e.g. ANA, CBC, Kidney)...',
+      );
+  String get partnerLabsBannerTitle => tr(
+        'خصومات حصرية لمرضى الذئبة 💜',
+        'Exclusive Lupus Partner Discounts 💜',
+      );
+  String get partnerLabsBannerSub => tr(
+        'اعرضي كود الخصم بالمعمل الشريك أو احجزي أونلاين لتطبيق الخصم تلقائيًا',
+        'Show the promo code at partner labs or book online to apply automatically',
+      );
+  String get filterPartnerDiscount => tr('شركاء بخصم 🎁', 'Partner Discount 🎁');
+  String get filterHomeSample => tr('سحب منزلي', 'Home Sample');
+  String get sortHighestDiscount => tr('أعلى خصم', 'Highest Discount');
+  String partnerDiscountBadge(int pct) =>
+      isArabic ? 'شريك التطبيق • خصم $pct%' : 'App Partner • $pct% OFF';
+  String get homeSampleBadge => tr('سحب منزلي متاح', 'Home Collection');
+  String get promoCodeLabel => tr('كود الخصم', 'Promo Code');
+  String get copyCodeBtn => tr('نسخ الكود', 'Copy Code');
+  String get promoCodeCopiedSnack => tr(
+        'تم نسخ كود الخصم! استخدميه عند الحجز أو في المعمل 💜',
+        'Promo code copied! Use it at booking or at the lab 💜',
+      );
+  String get viewLabAndPricesBtn =>
+      tr('التحاليل والأسعار والتقييمات', 'Tests, Prices & Reviews');
+  String get rateLabBtn => tr('قيّم المعمل', 'Rate Lab');
+  String get noLabsFound => tr(
+        'لا توجد معامل مطابقة لبحثك حاليًا',
+        'No labs match your search right now',
+      );
+
+  // Lab Details, Tests & Booking
+  String get labDetailsTitle => tr('تفاصيل المعمل', 'Lab Details');
+  String get labTestsAndPricesTitle =>
+      tr('تحاليل الذئبة والأسعار', 'Lupus Tests & Prices');
+  String get bookTestBtn => tr('حجز التحليل', 'Book Test');
+  String get labBookingTitle => tr('حجز تحليل بالمعمل', 'Book Lab Test');
+  String get sampleMethodLabel => tr('طريقة سحب العينة', 'Sample Collection');
+  String get branchVisitOption => tr('زيارة فرع المعمل', 'Lab Branch Visit');
+  String get homeSampleOption => tr('سحب عينة من المنزل', 'Home Sample Visit');
+  String get discountAppliedLabel => tr('الخصم المطبق', 'Partner Discount');
+  String get labBookingConfirmedSnack => tr(
+        'تم تأكيد حجز التحليل بالمعمل بنجاح! يمكنك متابعته من حجوزاتي 💜',
+        'Lab test booked successfully! Track it in My Bookings 💜',
+      );
+  String get myLabBookingsTitle => tr('حجوزات المعامل', 'My Lab Bookings');
+  String get noLabBookingsYet => tr(
+        'لا توجد حجوزات معامل حتى الآن',
+        'No lab bookings yet',
+      );
+  String get labBookingCancelledSnack =>
+      tr('تم إلغاء حجز المعمل', 'Lab booking cancelled');
+  String get rateLabExperienceTitle =>
+      tr('قيّمي تجربتك مع المعمل', 'Rate Your Lab Experience');
+  String get tagFastResults => tr('نتائج سريعة', 'Fast Results');
+  String get tagGentleDraw => tr('سحب بدون ألم', 'Gentle Draw');
+  String get tagHonoredDiscount => tr('التزام بالخصم', 'Discount Honored');
+  String get tagCleanLab => tr('نظافة ممتازة', 'Very Clean');
+  String get labReviewHint => tr(
+        'شاركي رأيك في دقة النتائج وسرعة الاستلام وتجربة السحب...',
+        'Share your feedback on result speed, cleanliness & sample draw...',
+      );
+
+  // ── Lupus Care Store (منتجات العناية والوقاية) Feature ────────────────────
+  String get serviceCareStore => tr('منتجات العناية', 'Care Store');
+  String get serviceCareStoreSub => tr(
+        'واقيات شمس طبية ومكملات بخصومات شراكة لمرضى الذئبة',
+        'Medical sunscreens & supplements with partner discounts',
+      );
+  String get careStoreTitle => tr('منتجات العناية والوقاية', 'Lupus Care Store');
+  String get careStoreHeroTitle =>
+      tr('عناية ووقاية بخصومات حصرية ☀️💜', 'Lupus-Safe Care & Discounts ☀️💜');
+  String get careStoreHeroSub => tr(
+        'واقيات شمس طبية ومكملات مختارة خصيصًا لمرضى الذئبة بشراكة مع أفضل البراندات',
+        'Dermatologist-picked sunblocks & supplements with exclusive partner offers',
+      );
+  String get careStoreSearchHint => tr(
+        'ابحثي عن واقي شمس، فيتامين د، مرطب...',
+        'Search sunblock, Vitamin D, moisturizer...',
+      );
+  String get careCatAll => tr('الكل', 'All');
+  String get careCatSunblock => tr('واقي شمس طبي', 'Sunblocks');
+  String get careCatSupplements => tr('مكملات وفيتامينات', 'Supplements');
+  String get careCatSkincare => tr('بشرة حساسة', 'Skincare');
+  String get careCatGear => tr('وقاية وراحة', 'Protection');
+  String get careBundlesTitle => tr('باقات العناية الشهرية 🎁', 'Monthly Care Bundles 🎁');
+  String get careProductsTitle => tr('منتجات مختارة لكِ', 'Curated for You');
+  String get lupusSafeBadge => tr('مناسب للذئبة ✓', 'Lupus-Safe ✓');
+  String get whySafeForLupusTitle =>
+      tr('ليه المنتج ده آمن ومناسب للذئبة؟ 💜', 'Why This Fits Lupus Care 💜');
+  String get addToCartBtn => tr('أضيفي للسلة', 'Add to Cart');
+  String get addedToCartSnack =>
+      tr('تمت الإضافة للسلة بنجاح 🛒', 'Added to cart 🛒');
+  String get cartTitle => tr('سلة المشتريات', 'Shopping Cart');
+  String get emptyCartText => tr('سلة المشتريات فارغة حاليًا', 'Your cart is empty');
+  String get placeOrderBtn => tr('تأكيد الطلب', 'Place Order');
+  String get orderPlacedSnack => tr(
+        'تم تأكيد طلبك وتطبيق خصم الشراكة بنجاح 💜',
+        'Order confirmed with partner discount applied 💜',
+      );
+  String get productDetailsTitle => tr('تفاصيل المنتج', 'Product Details');
+  String get partnerBrandLabel => tr('شراكة رسمية', 'Official Partner');
+  String get savingsLabel => tr('توفيرك', 'You Save');
+
   // Onboarding
   String get onboardingSkip => tr('تخطي', 'Skip');
   String get onboardingNext => tr('التالي', 'Next');

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lupus_app/core/auth/user_role.dart';
+import 'package:lupus_app/core/auth/user_session_cubit.dart';
 import 'package:lupus_app/core/localization/app_localizations.dart';
 import 'package:lupus_app/core/localization/language_cubit.dart';
+import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/custom_app_bar.dart';
 import 'package:lupus_app/core/theme/color_app.dart';
 import 'package:lupus_app/core/theme/styles.dart';
 import 'package:lupus_app/core/theme/theme_cubit.dart';
-import 'package:lupus_app/features/psychological_support/data/models/support_models.dart';
-import 'package:lupus_app/features/psychological_support/presentation/manager/psychological_support_cubit.dart';
 
 class SettingsView extends StatelessWidget {
   final bool showBackButton;
@@ -189,21 +190,16 @@ class SettingsView extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
 
-                    // Temporary Account Role Switcher (Patient / Doctor)
+                    // Account Role Switcher (All 5 roles)
                     Text(
                       l10n.accountRoleSection,
                       style: Styles.text14BlackW700(context),
                     ),
                     const SizedBox(height: 10),
-                    BlocBuilder<PsychologicalSupportCubit,
-                        PsychologicalSupportState>(
-                      builder: (context, supportState) {
-                        final isDoctor = supportState.isDoctor;
+                    BlocBuilder<UserSessionCubit, UserSessionState>(
+                      builder: (context, session) {
                         return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
+                          padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: AppColors.lavenderCard(context),
                             borderRadius: BorderRadius.circular(16),
@@ -211,58 +207,102 @@ class SettingsView extends StatelessWidget {
                                 ? Border.all(color: AppColors.indigoDark)
                                 : null,
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.navyBlue
-                                      : AppColors.whiteColor,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  isDoctor
-                                      ? Icons.medical_services_rounded
-                                      : Icons.person_rounded,
-                                  color: primary,
-                                ),
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? AppColors.navyBlue
+                                          : AppColors.whiteColor,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(
+                                      session.role.icon,
+                                      color: primary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          session.role.localizedLabel(context),
+                                          style: Styles.text14BlackW700(context),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          l10n.switchRoleSubtitle,
+                                          style: Styles.text11GrayW500(context),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      isDoctor
-                                          ? l10n.doctorRoleLabel
-                                          : l10n.patientRoleLabel,
-                                      style: Styles.text14BlackW700(context),
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: UserRole.values.map((role) {
+                                  final selected = session.role == role;
+                                  return ChoiceChip(
+                                    selected: selected,
+                                    avatar: Icon(
+                                      role.icon,
+                                      size: 16,
+                                      color: selected ? Colors.white : primary,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      l10n.switchRoleSubtitle,
-                                      style: Styles.text11GrayW500(context),
+                                    label: Text(
+                                      role.localizedLabel(context),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: selected
+                                            ? Colors.white
+                                            : AppColors.textPrimary(context),
+                                      ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                              Switch(
-                                value: isDoctor,
-                                activeThumbColor: primary,
-                                onChanged: (val) => context
-                                    .read<PsychologicalSupportCubit>()
-                                    .setUserRole(
-                                      val
-                                          ? AppUserRole.doctor
-                                          : AppUserRole.patient,
-                                    ),
+                                    selectedColor: primary,
+                                    backgroundColor: isDark
+                                        ? AppColors.navyBlue
+                                        : AppColors.whiteColor,
+                                    onSelected: (_) {
+                                      UserSessionCubit.switchRole(context, role);
+                                      if (showBackButton &&
+                                          Navigator.canPop(context)) {
+                                        Navigator.pop(context);
+                                      }
+                                    },
+                                  );
+                                }).toList(),
                               ),
                             ],
                           ),
                         );
                       },
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          context.read<UserSessionCubit>().logout();
+                          Navigator.of(context).pushNamedAndRemoveUntil(
+                            Routes.login,
+                            (route) => false,
+                          );
+                        },
+                        icon: const Icon(Icons.logout_rounded),
+                        label: const Text('تسجيل الخروج'),
+                      ),
                     ),
                   ],
                 ),

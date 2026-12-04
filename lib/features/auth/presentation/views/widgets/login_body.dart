@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lupus_app/core/auth/user_role.dart';
+import 'package:lupus_app/core/auth/user_session_cubit.dart';
 import 'package:lupus_app/core/constants/app_text.dart';
 import 'package:lupus_app/core/services/routes.dart';
 import 'package:lupus_app/core/shared_widgets/label_text_form_field.dart';
@@ -19,6 +21,7 @@ class _LoginBodyState extends State<LoginBody> {
   final TextEditingController passwordController = TextEditingController();
   final ValueNotifier<bool> isObscure = ValueNotifier(true);
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  UserRole _selectedRole = UserRole.patient;
 
   @override
   void dispose() {
@@ -30,6 +33,11 @@ class _LoginBodyState extends State<LoginBody> {
 
   void _handleLogin() {
     if (formKey.currentState?.validate() ?? true) {
+      UserSessionCubit.loginWithRole(
+        context,
+        role: _selectedRole,
+        email: emailController.text.trim(),
+      );
       Navigator.of(context).pushNamedAndRemoveUntil(
         Routes.bottomNavBar,
         (route) => false,
@@ -87,7 +95,44 @@ class _LoginBodyState extends State<LoginBody> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 14),
+                  Text(
+                    'الدخول كـ (مؤقت قبل ربط الـ API)',
+                    style: Styles.text12W500(context).copyWith(
+                      color: AppColors.textSecondary(context),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: UserRole.values.map((role) {
+                      final isSelected = _selectedRole == role;
+                      final primary = AppColors.primary(context);
+                      return ChoiceChip(
+                        selected: isSelected,
+                        avatar: Icon(
+                          role.icon,
+                          size: 16,
+                          color: isSelected ? Colors.white : primary,
+                        ),
+                        label: Text(
+                          role.localizedLabel(context),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: isSelected
+                                ? Colors.white
+                                : AppColors.textPrimary(context),
+                          ),
+                        ),
+                        selectedColor: primary,
+                        backgroundColor: AppColors.lavenderCard(context),
+                        onSelected: (_) => setState(() => _selectedRole = role),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 22),
                   SizedBox(
                     width: double.infinity,
                     height: 54,

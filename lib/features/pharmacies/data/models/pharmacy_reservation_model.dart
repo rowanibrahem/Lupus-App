@@ -4,7 +4,9 @@ enum ReservationFulfillment {
 }
 
 enum ReservationStatus {
+  pending,
   confirmed,
+  preparing,
   ready,
 }
 
@@ -25,6 +27,10 @@ class PharmacyReservationModel {
   final String? deliveryAddress;
   final String? notes;
   final DateTime createdAt;
+  final String patientName;
+  final String? prescriptionFileName;
+  final String? pharmacistReply;
+  final String? suggestedAlternative;
 
   const PharmacyReservationModel({
     required this.id,
@@ -43,7 +49,14 @@ class PharmacyReservationModel {
     this.deliveryAddress,
     this.notes,
     required this.createdAt,
+    this.patientName = 'مريم أحمد',
+    this.prescriptionFileName,
+    this.pharmacistReply,
+    this.suggestedAlternative,
   });
+
+  bool get isPrescriptionOrder =>
+      prescriptionFileName != null && prescriptionFileName!.isNotEmpty;
 
   double get totalPriceEgp =>
       (unitPriceEgp * quantity) +
@@ -54,4 +67,34 @@ class PharmacyReservationModel {
 
   String displayMedicineName(bool isArabic) =>
       isArabic ? medicineNameAr : medicineNameEn;
+
+  PharmacyReservationModel copyWith({
+    ReservationStatus? status,
+    double? unitPriceEgp,
+    String? pharmacistReply,
+    String? suggestedAlternative,
+  }) {
+    return PharmacyReservationModel(
+      id: id,
+      pharmacyId: pharmacyId,
+      pharmacyNameAr: pharmacyNameAr,
+      pharmacyNameEn: pharmacyNameEn,
+      medicineId: medicineId,
+      medicineNameAr: medicineNameAr,
+      medicineNameEn: medicineNameEn,
+      strength: strength,
+      quantity: quantity,
+      unitPriceEgp: unitPriceEgp ?? this.unitPriceEgp,
+      deliveryFeeEgp: deliveryFeeEgp,
+      fulfillment: fulfillment,
+      status: status ?? this.status,
+      deliveryAddress: deliveryAddress,
+      notes: notes,
+      createdAt: createdAt,
+      patientName: patientName,
+      prescriptionFileName: prescriptionFileName,
+      pharmacistReply: pharmacistReply ?? this.pharmacistReply,
+      suggestedAlternative: suggestedAlternative ?? this.suggestedAlternative,
+    );
+  }
 }

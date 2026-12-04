@@ -19,7 +19,10 @@ enum PharmacySortMode {
 }
 
 class PharmacyViewModel extends ChangeNotifier {
-  PharmacyViewModel._();
+  PharmacyViewModel._() {
+    _pharmacies.addAll(_seedPharmacies);
+    _seedInitialOrdersAndChats();
+  }
 
   static final PharmacyViewModel instance = PharmacyViewModel._();
 
@@ -30,9 +33,214 @@ class PharmacyViewModel extends ChangeNotifier {
   PharmacyQuickFilter _quickFilter = PharmacyQuickFilter.all;
   PharmacySortMode _sortMode = PharmacySortMode.nearest;
 
+  String _activePharmacyId = 'ph_1';
+  final List<PharmacyModel> _pharmacies = [];
   final List<PharmacyReservationModel> _reservations = [];
   final Map<String, List<PharmacyChatMessageModel>> _chatThreads = {};
   final Set<String> _typingPharmacyIds = {};
+
+  void _seedInitialOrdersAndChats() {
+    final now = DateTime.now();
+    _reservations.addAll([
+      PharmacyReservationModel(
+        id: 'ord_seed_1',
+        pharmacyId: 'ph_1',
+        pharmacyNameAr: 'صيدلية الشفاء التخصصية',
+        pharmacyNameEn: 'Al-Shifa Specialty Pharmacy',
+        medicineId: 'm_101',
+        medicineNameAr: 'بلاكونيل (هيدروكسي كلوروكوين)',
+        medicineNameEn: 'Plaquenil (Hydroxychloroquine)',
+        strength: '200 mg • 60 قرص',
+        quantity: 1,
+        unitPriceEgp: 185,
+        deliveryFeeEgp: 15,
+        fulfillment: ReservationFulfillment.delivery,
+        status: ReservationStatus.pending,
+        deliveryAddress: 'شارع النحاس، عمارة 14، طنطا',
+        notes: 'برجاء التأكد من تاريخ الصلاحية وإرسال الفاتورة.',
+        createdAt: now.subtract(const Duration(minutes: 25)),
+        patientName: 'مريم أحمد',
+      ),
+      PharmacyReservationModel(
+        id: 'ord_seed_2',
+        pharmacyId: 'ph_1',
+        pharmacyNameAr: 'صيدلية الشفاء التخصصية',
+        pharmacyNameEn: 'Al-Shifa Specialty Pharmacy',
+        medicineId: 'rx_order',
+        medicineNameAr: 'طلب صرف روشتة طبية',
+        medicineNameEn: 'Prescription Order',
+        strength: 'روشتة د. أحمد المنصوري',
+        quantity: 1,
+        unitPriceEgp: 0,
+        deliveryFeeEgp: 15,
+        fulfillment: ReservationFulfillment.pickup,
+        status: ReservationStatus.pending,
+        notes: 'محتاجة أعرف لو كل الأدوية في الروشتة متوفرة وسعرها كام.',
+        createdAt: now.subtract(const Duration(hours: 1)),
+        patientName: 'سارة محمود',
+        prescriptionFileName: 'prescription_lupus_nov2026.jpg',
+      ),
+    ]);
+
+    _chatThreads['ph_1'] = [
+      PharmacyChatMessageModel(
+        id: 'chat_seed_1',
+        text:
+            'أهلاً بكِ في صيدلية الشفاء التخصصية 💜\nأنا د. سارة المنياوي، كيف أقدر أساعدك النهاردة بخصوص أدويتك أو توافرها؟',
+        isFromUser: false,
+        sentAt: now.subtract(const Duration(minutes: 40)),
+      ),
+      PharmacyChatMessageModel(
+        id: 'chat_seed_2',
+        text: 'مساء الخير يا دكتورة، هل بلاكونيل 200 متوفر النهاردة وفيه توصيل؟',
+        isFromUser: true,
+        sentAt: now.subtract(const Duration(minutes: 15)),
+      ),
+    ];
+  }
+
+  String get activePharmacyId => _activePharmacyId;
+
+  PharmacyModel get myPharmacy =>
+      getById(_activePharmacyId) ?? _pharmacies.first;
+
+  List<PharmacyReservationModel> ordersForPharmacy(String pharmacyId) =>
+      _reservations.where((r) => r.pharmacyId == pharmacyId).toList();
+
+  void registerOrUpdatePharmacy({
+    required String name,
+    required String phone,
+    required String address,
+  }) {
+    final trimmedName = name.trim();
+    final trimmedPhone = phone.trim();
+    final trimmedAddress = address.trim();
+    if (trimmedName.isEmpty && trimmedPhone.isEmpty && trimmedAddress.isEmpty) {
+      return;
+    }
+    final current = myPharmacy;
+    updatePharmacyProfile(
+      current.copyWith(
+        nameAr: trimmedName.isNotEmpty ? trimmedName : current.nameAr,
+        nameEn: trimmedName.isNotEmpty ? trimmedName : current.nameEn,
+        phone: trimmedPhone.isNotEmpty ? trimmedPhone : current.phone,
+        addressAr: trimmedAddress.isNotEmpty ? trimmedAddress : current.addressAr,
+        addressEn: trimmedAddress.isNotEmpty ? trimmedAddress : current.addressEn,
+      ),
+    );
+  }
+
+  void updatePharmacyProfile(PharmacyModel updated) {
+    final idx = _pharmacies.indexWhere((p) => p.id == updated.id);
+    if (idx != -1) {
+      _pharmacies[idx] = updated;
+    } else {
+      _pharmacies.insert(0, updated);
+    }
+    _activePharmacyId = updated.id;
+    notifyListeners();
+  }
+
+  void addOrUpdateMedicine(PharmacyMedicineModel medicine) {
+    final pharmacy = myPharmacy;
+    final meds = List<PharmacyMedicineModel>.from(pharmacy.medicines);
+    final idx = meds.indexWhere((m) => m.id == medicine.id);
+    if (idx != -1) {
+      meds[idx] = medicine;
+    } else {
+      meds.insert(0, medicine);
+    }
+    updatePharmacyProfile(pharmacy.copyWith(medicines: meds));
+  }
+
+  void deleteMedicine(String medicineId) {
+    final pharmacy = myPharmacy;
+    final meds = pharmacy.medicines.where((m) => m.id != medicineId).toList();
+    updatePharmacyProfile(pharmacy.copyWith(medicines: meds));
+  }
+
+  void updateMedicineAvailability(
+    String medicineId,
+    MedicineAvailability availability,
+  ) {
+    final pharmacy = myPharmacy;
+    final meds = pharmacy.medicines.map((m) {
+      if (m.id == medicineId) return m.copyWith(availability: availability);
+      return m;
+    }).toList();
+    updatePharmacyProfile(pharmacy.copyWith(medicines: meds));
+  }
+
+  PharmacyReservationModel submitPrescriptionOrder({
+    required PharmacyModel pharmacy,
+    required String fileName,
+    required ReservationFulfillment fulfillment,
+    String? deliveryAddress,
+    String? notes,
+    String patientName = 'مريم أحمد',
+  }) {
+    final order = PharmacyReservationModel(
+      id: _uuid.v4(),
+      pharmacyId: pharmacy.id,
+      pharmacyNameAr: pharmacy.nameAr,
+      pharmacyNameEn: pharmacy.nameEn,
+      medicineId: 'rx_${DateTime.now().millisecondsSinceEpoch}',
+      medicineNameAr: 'طلب صرف روشتة طبية',
+      medicineNameEn: 'Medical Prescription Order',
+      strength: fileName,
+      quantity: 1,
+      unitPriceEgp: 0,
+      deliveryFeeEgp: pharmacy.deliveryFeeEgp,
+      fulfillment: fulfillment,
+      status: ReservationStatus.pending,
+      deliveryAddress: deliveryAddress?.trim().isEmpty == true
+          ? null
+          : deliveryAddress?.trim(),
+      notes: notes?.trim().isEmpty == true ? null : notes?.trim(),
+      createdAt: DateTime.now(),
+      patientName: patientName,
+      prescriptionFileName: fileName,
+    );
+    _reservations.insert(0, order);
+    notifyListeners();
+    return order;
+  }
+
+  void updateOrderStatus(
+    String orderId,
+    ReservationStatus status, {
+    double? totalUnitPrice,
+    String? pharmacistReply,
+    String? suggestedAlternative,
+  }) {
+    final idx = _reservations.indexWhere((r) => r.id == orderId);
+    if (idx == -1) return;
+    _reservations[idx] = _reservations[idx].copyWith(
+      status: status,
+      unitPriceEgp: totalUnitPrice,
+      pharmacistReply: pharmacistReply,
+      suggestedAlternative: suggestedAlternative,
+    );
+    notifyListeners();
+  }
+
+  void sendPharmacistReply({
+    required String pharmacyId,
+    required String text,
+  }) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    _chatThreads.putIfAbsent(pharmacyId, () => []);
+    _chatThreads[pharmacyId]!.add(
+      PharmacyChatMessageModel(
+        id: _uuid.v4(),
+        text: trimmed,
+        isFromUser: false,
+        sentAt: DateTime.now(),
+      ),
+    );
+    notifyListeners();
+  }
 
   String get searchQuery => _searchQuery;
   String? get selectedAreaAr => _selectedAreaAr;
@@ -89,10 +297,10 @@ class PharmacyViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<PharmacyModel> get allPharmacies => _seedPharmacies;
+  List<PharmacyModel> get allPharmacies => List.unmodifiable(_pharmacies);
 
   PharmacyModel? getById(String id) {
-    for (final p in _seedPharmacies) {
+    for (final p in _pharmacies) {
       if (p.id == id) return p;
     }
     return null;
@@ -100,7 +308,7 @@ class PharmacyViewModel extends ChangeNotifier {
 
   List<PharmacyModel> get filteredPharmacies {
     final q = _searchQuery.trim().toLowerCase();
-    final list = _seedPharmacies.where((p) {
+    final list = _pharmacies.where((p) {
       if (_selectedAreaAr != null && p.areaAr != _selectedAreaAr) {
         return false;
       }
@@ -362,6 +570,7 @@ class PharmacyViewModel extends ChangeNotifier {
       workingHoursEn: 'Open 24 hours daily',
       phone: '0403312450',
       isLupusPartner: true,
+      lupusDiscountPercent: 10,
       medicines: const [
         PharmacyMedicineModel(
           id: 'm_101',
